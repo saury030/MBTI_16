@@ -5,7 +5,7 @@
 const SUPABASE_URL = 'https://inofbreplhycibpmmokz.supabase.co', SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlub2ZicmVwbGh5Y2licG1tb2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4Mzc3MTYsImV4cCI6MjExMzQxMzcxNn0.hqwYfq8DJlOXza5oec7k_swGEmh42q2meaqtrafPI1M';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const ERR = { invalid_code: '驗證碼錯誤或已失效', bad_nick: '暱稱需為 1–24 字', login_required: '請先登入', too_many_pending: '待審投稿過多，請稍後再試',
-  bad_content: '內容不可空白或超過 2000 字', bad_title: '標題需為 1–80 字', forbidden: '沒有權限', bad_category: '分類不存在', duplicate: '名稱已存在', bad_name: '名稱需為 1–30 字', not_found: '找不到內容' };
+  bad_content: '內容不可空白或超過 2000 字', bad_title: '標題需為 1–80 字', forbidden: '沒有權限', bad_category: '分類不存在', duplicate: '名稱已存在', bad_name: '名稱需為 1–30 字', reserved_nick: '暱稱不可包含「檔案員」或「管理員」', not_found: '找不到內容' };
 const ok = ({ data, error }) => { if (error) throw new Error(ERR[error.message] || error.message); return data; };
 const day = t => (t || '').slice(0, 10);
 const uid = async () => (await sb.auth.getUser()).data.user?.id;
@@ -118,6 +118,7 @@ window.MBTI = {
     if (fileIds.length) ok(await sb.from('story_clues').insert(fileIds.map(file_id => ({ post_id: postId, file_id }))));
   },
   updateItem: async (id, v) => ok(await sb.from('items').update({ title: v.title ?? null, content: v.content, tags: v.tags ?? [], category: v.category ?? '' }).eq('id', id)),
+  setAdminNickname: async n => ok(await sb.rpc('set_admin_nickname', { p_nick: n })),
   async adminAdd(kind, v) {                                            // 管理員的留言、問題、回答不用審核
     return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '',
       content: v.content, author: v.author || '檔案員', owner: await uid(), status: 'approved', approved_at: new Date().toISOString() }));

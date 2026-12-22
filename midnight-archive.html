@@ -354,7 +354,7 @@ if(x?.kind==='publication'){let f=document.querySelector('#dialogBody form');if(
 };
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b?.dataset.publicationNew){e.stopImmediatePropagation();publicationForm()}},true);
 document.addEventListener('submit',e=>{
-let f=e.target;if(!f.matches('[data-publication-form]'))return;e.preventDefault();e.stopImmediatePropagation();
+let f=e.target;if(!f.matches('[data-publication-form],[data-admin-nick]'))return;e.preventDefault();e.stopImmediatePropagation();
 let v=Object.fromEntries(new FormData(f));nickname=v.author.trim();submitForReview('publication',v);dialog.close();render();toast('刊物已送審，可至「我的投稿」查看');
 },true);
 
@@ -461,7 +461,8 @@ render();
 </script>
 <script>
 (function(){
-const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[];
+const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[];
+const dispName=()=>ROLE.role==='admin'?(ROLE.nickname?ROLE.nickname+'（檔案員）':'檔案員'):nickname;
 const U={},N=new Map();let seq=1000000;
 const num=u=>{if(!N.has(u)){N.set(u,++seq);U[seq]=u}return N.get(u)};
 const day=t=>(t||'').slice(0,10),ART={notice:0,character:1,story:2,publication:3,discussion:1,article:3};
@@ -475,13 +476,19 @@ const baseCR=characterRecord;characterRecord=function(t){if(ROLE.role==='visitor
 commentForm=function(type,id){
   if(ROLE.role==='visitor')return '<div class="notice">登入後才能留言與參與問答。<br><br><button class="primary" type="button" onclick="'+goLogin+'">前往登入</button></div>';
   const adm=ROLE.role==='admin';
-  return '<form data-form="'+type+'" data-id="'+id+'"><p class="muted">以「'+esc(adm?'檔案員':nickname)+'」的身分發言'+(adm?'。':'，送出後需審核才會公開。')+'</p><label class="field">內容<textarea name="content" required maxlength="2000" placeholder="寫下你的想法…"></textarea></label><button class="primary" type="submit">送出</button></form>'};
+  return '<form data-form="'+type+'" data-id="'+id+'"><p class="muted">以「'+esc(dispName())+'」的身分發言'+(adm?'。':'，送出後需審核才會公開。')+'</p><label class="field">內容<textarea name="content" required maxlength="2000" placeholder="寫下你的想法…"></textarea></label><button class="primary" type="submit">送出</button></form>'};
 const baseAsk=askQuestion;askQuestion=function(){if(ROLE.role==='visitor'){needLogin('提問');return}baseAsk();dropAuthor()};
 const basePub=publicationForm;publicationForm=function(){if(ROLE.role==='visitor'){needLogin('投稿校內刊物');return}basePub();dropAuthor()};
 const baseOwn=ownPage;ownPage=function(){
   if(ROLE.role==='visitor')return '<div class="eyebrow">MY SUBMISSIONS</div><h1 class="pageTitle">我的投稿</h1><div class="notice">登入後才能查看自己的投稿。<br><br><button class="primary" type="button" onclick="'+goLogin+'">前往登入</button></div>';
   return baseOwn().replace('本機展示以此分頁的瀏覽器紀錄辨識投稿。修改已公開內容後，需再次審核。','修改已公開的內容後，需再次審核，審核通過前仍顯示舊版。')};
-const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本機展示模式[^<]*<\/p>/,'')};
+function adminTop(){
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),act=CODES.filter(c=>c.day===today&&!c.revoked);
+  return '<section class="section box"><div class="eyebrow">DAILY CODE</div><h2>今日驗證碼</h2>'+
+    (act.length?act.map(c=>'<div class="adminLine"><span style="font:700 26px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px">'+esc(c.code)+'</span><div class="actions"><button class="secondary" data-copy-code="'+esc(c.code)+'">複製</button></div></div>').join(''):'<p class="muted">今天沒有有效的驗證碼，請按下方按鈕產生。</p>')+
+    '<p class="muted">台灣時間午夜自動失效，00:00 會自動產生新的一組。</p><button class="secondary" data-rotate-code="1">撤銷今日驗證碼並產生新的</button></section>'+
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的顯示名稱</h2><form data-admin-nick><label class="field">暱稱<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜讀者"></label><button class="primary">儲存</button></form><p class="muted">你發表的留言、回答與刊物會顯示為「暱稱（檔案員）」，與一般用戶區分。</p></section>'}
+const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本機展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">編輯面板</h1>','<h1 class="pageTitle">編輯面板</h1>'+adminTop())};
 const baseRender=render;render=function(){
   if(LOADING){content.innerHTML='<p class="muted">載入中…</p>';return}
   if(page==='admin'&&ROLE.role!=='admin'){content.innerHTML='<div class="empty">需要管理員登入才能使用編輯面板。</div>';return}
@@ -491,7 +498,7 @@ async function load(){
   ROLE=await API.role();
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues()]);
   let chars={},mine=[],pend=null;
-  if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin')pend=await API.pending()}
+  if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
   const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:i.content.slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
   data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),
     comments:comments.map(c=>({id:num(c.id),postId:c.parentId?num(c.parentId):c.postId,author:c.author,content:c.content,date:c.date})),
@@ -505,15 +512,15 @@ async function load(){
   else mine.forEach(i=>{if(i.status==='pending')PENDING.push(ent(i));if(i.pendingEdit)PENDING.push(edt({...i.pendingEdit,item_id:i.id},i))});
   ownIds.length=0;
   mine.forEach(i=>{if(i.status!=='rejected')ownIds.push(num(i.id));if(i.pendingEdit)ownIds.push(num(i.pendingEdit.id))});
-  nickname=ROLE.nickname||'';
+  nickname=ROLE.role==='admin'?dispName():(ROLE.nickname||'');
   const isA=ROLE.role==='admin',an=document.querySelector('#adminNav').closest('nav');
   an.style.display=isA?'':'none';an.previousElementSibling.style.display=isA?'':'none';
-  document.querySelector('#profile').textContent=isA?'管理員':ROLE.role==='guest'?nickname:'登入入口';
+  document.querySelector('#profile').textContent=isA?(ROLE.nickname||'管理員'):ROLE.role==='guest'?nickname:'登入入口';
 }
 async function refresh(msg){await load();render();if(msg)toast(msg)}
 document.querySelector('#profile').onclick=()=>{
   if(ROLE.role==='visitor'){location.href='login.html';return}
-  modal('目前身分','<p>'+(ROLE.role==='admin'?'管理員':'一般用戶：'+esc(nickname))+'</p><div class="actions"><button class="primary" id="logoutBtn" type="button">登出</button><button class="secondary" type="button" onclick="'+goLogin+'">切換身分</button></div>')};
+  modal('目前身分','<p>'+(ROLE.role==='admin'?'管理員：'+esc(dispName()):'一般用戶：'+esc(nickname))+'</p><div class="actions"><button class="primary" id="logoutBtn" type="button">登出</button><button class="secondary" type="button" onclick="'+goLogin+'">切換身分</button></div>')};
 
 on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   try{
@@ -525,6 +532,8 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
     else if(d.removeEdge!==undefined){stop(e);const x=edges()[Number(d.removeEdge)];await API.removeEdge(x.a,x.b);await refresh('關係已移除')}
     else if(d.reviewApprove||d.reviewReject){stop(e);const id=Number(d.reviewApprove||d.reviewReject),ap=!!d.reviewApprove,x=PENDING.find(p=>p.id===id);if(!x)return;
       if(x.targetId)await API.reviewEdit(U[id],ap);else await API.review(U[id],ap);await refresh(ap?'已通過審核':'已退回投稿')}
+    else if(d.copyCode){stop(e);try{await navigator.clipboard.writeText(d.copyCode);toast('已複製驗證碼')}catch(x){toast('無法自動複製，請手動選取')}}
+    else if(d.rotateCode){stop(e);if(!confirm('撤銷今天所有驗證碼並產生新的？已用舊碼登入的人會立即失效。'))return;await API.rotateCode();await refresh('已產生新的驗證碼')}
     else if(d.archiveConfirm){stop(e);await API.deleteArchive(Number(d.archiveConfirm));dialog.close();await refresh('檔案已刪除')}
     else if(d.topicConfirmRemove!==undefined){stop(e);const old=d.topicConfirmRemove;await API.removeTopic(old);if(feedCategory===old){feedCategory='';feedCategoryChosen=false}dialog.close();await refresh('分類已移除')}
     else if(b.id==='reset'||d.reset){stop(e);toast('已連接正式資料庫，無法還原範例')}
@@ -536,7 +545,8 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
-    if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
+    if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('暱稱已更新')}
+    else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送審')}
     else if(d.form==='character'){stop(e);await API.saveCharacter(d.id,{name:v.name,bio:v.bio,relations:v.relations});dialog.close();await refresh('人物設定已儲存')}
     else if(f.matches('[data-graph-form]')){stop(e);if(v.a===v.b){toast('請選擇兩位不同人物');return}
@@ -549,13 +559,13 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
     else if(d.form==='profile'){stop(e);dialog.close()}
     else if(f.matches('[data-publication-form]')){stop(e);if(ROLE.role==='visitor'){needLogin('投稿校內刊物');return}
       const o={title:v.title,content:v.content,tags:tg||[],category:v.category||''};
-      if(ROLE.role==='admin')await API.adminAdd('publication',o);else await API.submit('publication',o,null);
+      if(ROLE.role==='admin')await API.adminAdd('publication',{...o,author:dispName()});else await API.submit('publication',o,null);
       dialog.close();await refresh(ROLE.role==='admin'?'刊物已發布':'刊物已送審，可至「我的投稿」查看')}
     else if(['comment','question','answer'].includes(d.form)){stop(e);
       if(ROLE.role==='visitor'){needLogin('留言與提問');return}
       const kind=d.form,rid=Number(d.id),ref=kind==='question'?null:(U[rid]??(kind==='comment'?rid:null)),
         o={title:v.title,content:v.content,tags:tg||[],category:v.category||''};
-      if(ROLE.role==='admin')await API.adminAdd(kind,{...o,post_id:kind==='comment'&&typeof ref==='number'?ref:null,parent_id:typeof ref==='string'?ref:null});
+      if(ROLE.role==='admin')await API.adminAdd(kind,{...o,author:dispName(),post_id:kind==='comment'&&typeof ref==='number'?ref:null,parent_id:typeof ref==='string'?ref:null});
       else await API.submit(kind,o,ref);
       if(dialog.open)dialog.close();await refresh(ROLE.role==='admin'?'已發布':'投稿已送審，可至「我的投稿」查看')}
     else if(f.matches('[data-archive-form]')){stop(e);const id=Number(d.archiveForm)||0,number=String(Number(v.number)).padStart(3,'0');
