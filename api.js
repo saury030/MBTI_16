@@ -119,6 +119,16 @@ window.MBTI = {
   },
   updateItem: async (id, v) => ok(await sb.from('items').update({ title: v.title ?? null, content: v.content, tags: v.tags ?? [], category: v.category ?? '' }).eq('id', id)),
   setAdminNickname: async n => ok(await sb.rpc('set_admin_nickname', { p_nick: n })),
+  async avatars() { const m = {}; ok(await sb.from('character_avatars').select('*')).forEach(r => { m[r.type] = r.url; }); return m; },
+  async saveAvatar(type, url) {
+    return ok(url ? await sb.from('character_avatars').upsert({ type, url }) : await sb.from('character_avatars').delete().eq('type', type));
+  },
+  async uploadImage(blob) {                                            // 只有管理員能上傳（儲存空間權限規則把關）
+    const d = new Date(), ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + '/' + crypto.randomUUID() + '.' + ext;
+    ok(await sb.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
+    return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
+  },
   async adminAdd(kind, v) {                                            // 管理員的留言、問題、回答不用審核
     return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '',
       content: v.content, author: v.author || '檔案員', owner: await uid(), status: 'approved', approved_at: new Date().toISOString() }));

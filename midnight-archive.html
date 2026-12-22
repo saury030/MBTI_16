@@ -32,6 +32,7 @@
 .tagPills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}.hashPill{display:inline-flex;align-items:center;border:1px solid #614c70;border-radius:20px;background:#30263c;color:#dac5f2;padding:3px 9px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.hashPill:hover,.hashPill.selected{background:#4a365b;border-color:#a68aba;color:#f1e3ff}.tagEditor{border:1px solid var(--line);border-radius:9px;padding:11px;margin:12px 0}.tagEditor .field{margin:0}.tagSuggestions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.tagSuggestions .hashPill{font-size:11px}.tagHelp{font-size:11px;color:var(--muted);margin:6px 0 0}
 .forumHeader{padding:21px 23px;border:1px solid #59476b;border-radius:14px;background:radial-gradient(ellipse at 85% 0%,#473451,#241d2e 65%);margin-bottom:18px}.forumHeader h1{font:600 clamp(29px,3.8vw,43px)/1.3 var(--serif);margin:5px 0}.forumHeader p{color:var(--muted);font-size:14px;margin:0}.forumLayout{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:18px;align-items:start}.forumViews{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 13px}.forumEntry{border:1px solid var(--line);border-radius:11px;background:linear-gradient(110deg,#241e2d,#1b1a26);padding:15px 17px;margin-bottom:10px}.forumEntry h2{font:600 20px/1.4 var(--serif);margin:4px 0}.forumEntry h2 button{text-align:left;padding:0;color:var(--text)}.forumEntry h2 button:hover{color:var(--gold)}.forumEntry p{margin:5px 0;color:var(--muted);font-size:13px}.forumMeta{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:9px}.tagCloud{display:flex;flex-wrap:wrap;gap:6px}.tagPanel{position:sticky;top:16px}.tagPanel h2{font:600 21px var(--serif);margin:3px 0 10px}.feedTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.feedTools select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.tagCreate{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.tagCreate .field{flex:1;margin:0;min-width:140px}@media(max-width:1000px){.forumLayout{grid-template-columns:1fr}.tagPanel{position:static}}
 </style><style>.categoryBadge{display:inline-flex;align-items:center;border:1px solid #725b47;border-radius:6px;background:#35291f;color:#e5c68e;padding:2px 8px;font-size:11px;margin:4px 0}.categoryTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.categoryTools select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.categoryManagerForm{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.categoryManagerForm .field{flex:1;min-width:140px;margin:0}.categoryHint{font-size:11px;color:var(--muted);margin:4px 0}</style><style>#reset{display:none}</style>
+<style>.contentImg{display:block;max-width:100%;max-height:520px;margin:12px auto;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}.contentImg.big{max-height:none;cursor:zoom-out}</style>
 </head>
 <body>
 <div class="shell">
@@ -461,7 +462,7 @@ render();
 </script>
 <script>
 (function(){
-const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[];
+const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
 const dispName=()=>ROLE.role==='admin'?(ROLE.nickname?ROLE.nickname+'（檔案員）':'檔案員'):nickname;
 const U={},N=new Map();let seq=1000000;
 const num=u=>{if(!N.has(u)){N.set(u,++seq);U[seq]=u}return N.get(u)};
@@ -494,12 +495,53 @@ const baseRender=render;render=function(){
   if(page==='admin'&&ROLE.role!=='admin'){content.innerHTML='<div class="empty">需要管理員登入才能使用編輯面板。</div>';return}
   baseRender()};
 
+const IMG_RE=/!\[[^\]]*\]\((https:\/\/inofbreplhycibpmmokz\.supabase\.co\/storage\/v1\/object\/public\/images\/[A-Za-z0-9_\/.\-]+)\)/g;
+const strip=s=>String(s||'').replace(IMG_RE,'').replace(/\n{3,}/g,'\n\n').trim();
+function hydrate(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('![')&&!/^(TEXTAREA|SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?1:3}),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const s=n.nodeValue;IMG_RE.lastIndex=0;if(!IMG_RE.test(s))return;IMG_RE.lastIndex=0;
+    const f=document.createDocumentFragment();let last=0,m;
+    while((m=IMG_RE.exec(s))){if(m.index>last)f.append(s.slice(last,m.index));const im=document.createElement('img');im.src=m[1];im.alt='插圖';im.loading='lazy';im.decoding='async';im.className='contentImg';f.append(im);last=m.index+m[0].length}
+    if(last<s.length)f.append(s.slice(last));n.replaceWith(f)})}
+async function compress(file,o={}){
+  if(file.size>25*1024*1024)throw new Error('圖片太大（上限 25 MB）');
+  let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error('無法讀取此圖片格式，請改用 JPG、PNG 或 WebP')}
+  let w=bmp.width,h=bmp.height,sx=0,sy=0,sw=w,sh=h,q=o.q||.82;
+  if(o.square){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2;sw=sh=s;w=h=o.square}else{const k=Math.min(1,(o.max||1280)/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,w,h);
+  const enc=(t,qq)=>new Promise(r=>c.toBlob(r,t,qq));let type='image/webp',blob=await enc(type,q);
+  if(!blob||blob.type!=='image/webp'){type='image/jpeg';blob=await enc(type,q)}
+  while(blob.size>900*1024&&q>.4){q-=.1;blob=await enc(type,q)}
+  return blob}
+const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]||null);i.click()});
+function decorate(root){
+  if(ROLE.role!=='admin')return;
+  root.querySelectorAll('textarea[name=content],textarea[name=bio],textarea[name=relations]').forEach(t=>{
+    if(t.dataset.imgbtn)return;t.dataset.imgbtn=1;
+    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='🖼 插入圖片';b.style.margin='2px 0 8px';
+    b.onclick=async()=>{const f=await pickFile();if(!f)return;b.disabled=true;
+      try{toast('圖片處理中…');const url=await API.uploadImage(await compress(f));const s=t.selectionStart??t.value.length;t.setRangeText('\n![圖片]('+url+')\n',s,t.selectionEnd??s,'end');t.focus();toast('圖片已插入')}
+      catch(x){toast(x.message||'上傳失敗')}finally{b.disabled=false}};
+    (t.closest('label')||t).after(b)});
+  root.querySelectorAll('form[data-form=character]').forEach(form=>{
+    if(form.dataset.avahook)return;form.dataset.avahook=1;const t=form.dataset.id,wrap=document.createElement('div');wrap.className='field';
+    wrap.innerHTML='<span>頭像</span><div style="display:flex;gap:12px;align-items:center"><div class="portrait" style="width:72px;height:72px;flex:none"></div><div class="actions"><button type="button" class="secondary" data-av="pick">選擇圖片</button><button type="button" class="secondary" data-av="clear">改回預設</button></div></div><input type="hidden" name="avatar">';
+    const inp=wrap.querySelector('input'),prev=wrap.querySelector('.portrait');inp.value=AV[t]||'';prev.innerHTML=portrait(t);
+    wrap.querySelector('[data-av=pick]').onclick=async e=>{const f=await pickFile();if(!f)return;const b=e.currentTarget;b.disabled=true;
+      try{toast('頭像處理中…');const url=await API.uploadImage(await compress(f,{square:256,q:.85}));inp.value=url;prev.innerHTML='<img src="'+esc(url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">';toast('頭像已選好，按「儲存」才會生效')}
+      catch(x){toast(x.message||'上傳失敗')}finally{b.disabled=false}};
+    wrap.querySelector('[data-av=clear]').onclick=()=>{inp.value='';delete AV[t];prev.innerHTML=portrait(t)};
+    form.insertBefore(wrap,form.querySelector('button.primary')||null)})}
+const basePortrait=portrait;portrait=function(t){const u=AV[t];return u?'<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">':basePortrait(t)};
+let sched=false;new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;hydrate(document.body);decorate(document.body)})}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const i=e.target;if(i.classList?.contains('contentImg'))i.classList.toggle('big')});
 async function load(){
   ROLE=await API.role();
-  const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues()]);
+  const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars()]);AV=avs;
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
-  const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:i.content.slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
+  const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
   data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),
     comments:comments.map(c=>({id:num(c.id),postId:c.parentId?num(c.parentId):c.postId,author:c.author,content:c.content,date:c.date})),
     questions:questions.map(q=>({...q,id:num(q.id),answers:q.answers.map(a=>({...a,id:num(a.id)}))})),
@@ -548,7 +590,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
     if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('暱稱已更新')}
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送審')}
-    else if(d.form==='character'){stop(e);await API.saveCharacter(d.id,{name:v.name,bio:v.bio,relations:v.relations});dialog.close();await refresh('人物設定已儲存')}
+    else if(d.form==='character'){stop(e);await API.saveCharacter(d.id,{name:v.name,bio:v.bio,relations:v.relations});if(v.avatar!==undefined)await API.saveAvatar(d.id,v.avatar||null);dialog.close();await refresh('人物設定已儲存')}
     else if(f.matches('[data-graph-form]')){stop(e);if(v.a===v.b){toast('請選擇兩位不同人物');return}
       const old=edges().find(x=>(x.a===v.a&&x.b===v.b)||(x.a===v.b&&x.b===v.a));
       await API.saveEdge({a:old?old.a:v.a,b:old?old.b:v.b,label:v.label.trim()});await refresh('關係已儲存')}
