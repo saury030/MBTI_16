@@ -1,11 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登入入口 · MBTI_16 星光学院</title>
+<!--
+══════════ 界面文字修改指南（只改文字，不影响功能）══════════
+1. 搜寻方法：按 Ctrl+F（Mac 是 Cmd+F），搜寻「【文案：」会依序跳到每一处有界面文字的位置。
+2. 标记放在文字所在位置的「上方」。
+3. 只改中文字本身；<标签>、class、id、name、引号、括号请原样保留。
+   文字外面是单引号 ' 时，文字里不能直接写单引号，要写成 \' ；用全形「」就没有问题。
+4. 登录失败等错误讯息在 api.js，网站主画面的文字在 midnight-archive.html，同样搜寻「【文案：」。
+本档案共 14 个标记。
+══════════════════════════════════════════════════════
+-->
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ▼【文案：登录页・网站标题（浏览器分页）】 -->
+<title>登录入口 · MBTI_16 星光学园</title>
 <style>
-:root{color-scheme:dark;--bg:#111119;--panel:#1c1a27;--line:#393344;--gold:#d8b77a;--purple:#c3a7ee;--text:#eee8df;--muted:#aaa5b7;--serif:Georgia,"Noto Serif TC","Microsoft JhengHei",serif;--sans:system-ui,"Microsoft JhengHei",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#30233c 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 var(--sans)}button,input{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:3px}.top{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,76px)}.brand{display:flex;gap:11px;align-items:center;font:700 24px var(--serif);letter-spacing:1px}.seal{width:36px;height:44px;color:var(--gold)}.brand small{display:block;font:700 9px var(--sans);letter-spacing:2px;color:var(--gold)}.back{color:var(--muted);font-size:13px}.back:hover{color:var(--gold)}.layout{max-width:1120px;margin:clamp(24px,6vh,70px) auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.art,.panel{border:1px solid var(--line);border-radius:18px;overflow:hidden}.art{position:relative;min-height:550px;background:radial-gradient(ellipse at 50% 34%,#634976,#30233e 49%,#1c1928 85%);border-color:#59476b;display:flex;flex-direction:column;justify-content:end;isolation:isolate}.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.artText{padding:28px 32px;background:linear-gradient(transparent,#1a1725ee 45%)}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2.5px}.artText h1{font:600 clamp(28px,3.5vw,46px)/1.25 var(--serif);margin:8px 0}.artText p{color:#c8b9ce;margin:0;font-size:14px}.panel{background:var(--panel);padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center}.panel h2{font:600 clamp(27px,3vw,38px)/1.3 var(--serif);margin:7px 0}.intro{color:var(--muted);font-size:14px;margin:0 0 23px}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#13121b;border:1px solid var(--line);border-radius:10px;gap:4px;margin-bottom:22px}.tabs button{border:0;background:transparent;color:var(--muted);padding:9px;border-radius:7px;font-weight:600}.tabs button[aria-selected=true]{color:#e4d3ff;background:#352b46;box-shadow:inset 0 0 0 1px #66537d}.field{display:grid;gap:6px;margin:13px 0;color:#d7d0dd;font-size:13px}.field input{width:100%;padding:11px 13px;border:1px solid #484154;border-radius:9px;background:#14131d;color:var(--text)}.field input::placeholder{color:#81798d}.submit{width:100%;border:1px solid #ebcd92;border-radius:9px;background:var(--gold);color:#251c16;padding:11px 15px;margin-top:12px;font-weight:700}.submit:hover{background:#ebcd92}.hint{color:var(--muted);font-size:12px;margin:16px 0 0;border-left:2px solid var(--gold);padding-left:10px}.result{padding:18px;border:1px solid #68547e;border-radius:10px;background:#292236}.result p{color:var(--muted)}.result button{background:#362b45;border:1px solid #69587b;border-radius:8px;color:var(--text);padding:9px 14px}.foot{text-align:center;color:#898197;font-size:11px;letter-spacing:1px;padding:0 20px 24px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr;margin:16px auto;padding:0 14px;gap:12px}.art{min-height:220px}.art svg{width:55%;left:auto}.artText{padding:18px;max-width:66%;background:none}.artText h1{font-size:25px}.artText p{font-size:12px}.top{height:60px}.panel{padding:22px}.brand{font-size:20px}.seal{height:34px;width:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#111119;--panel:#1c1a27;--line:#393344;--gold:#d8b77a;--purple:#c3a7ee;--text:#eee8df;--muted:#aaa5b7;--serif:Georgia,"Noto Serif SC","Microsoft YaHei",serif;--sans:system-ui,"Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#30233c 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 var(--sans)}button,input{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:3px}.top{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,76px)}.brand{display:flex;gap:11px;align-items:center;font:700 24px var(--serif);letter-spacing:1px}.seal{width:36px;height:44px;color:var(--gold)}.brand small{display:block;font:700 9px var(--sans);letter-spacing:2px;color:var(--gold)}.back{color:var(--muted);font-size:13px}.back:hover{color:var(--gold)}.layout{max-width:1120px;margin:clamp(24px,6vh,70px) auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.art,.panel{border:1px solid var(--line);border-radius:18px;overflow:hidden}.art{position:relative;min-height:550px;background:radial-gradient(ellipse at 50% 34%,#634976,#30233e 49%,#1c1928 85%);border-color:#59476b;display:flex;flex-direction:column;justify-content:end;isolation:isolate}.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.artText{padding:28px 32px;background:linear-gradient(transparent,#1a1725ee 45%)}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2.5px}.artText h1{font:600 clamp(28px,3.5vw,46px)/1.25 var(--serif);margin:8px 0}.artText p{color:#c8b9ce;margin:0;font-size:14px}.panel{background:var(--panel);padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center}.panel h2{font:600 clamp(27px,3vw,38px)/1.3 var(--serif);margin:7px 0}.intro{color:var(--muted);font-size:14px;margin:0 0 23px}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#13121b;border:1px solid var(--line);border-radius:10px;gap:4px;margin-bottom:22px}.tabs button{border:0;background:transparent;color:var(--muted);padding:9px;border-radius:7px;font-weight:600}.tabs button[aria-selected=true]{color:#e4d3ff;background:#352b46;box-shadow:inset 0 0 0 1px #66537d}.field{display:grid;gap:6px;margin:13px 0;color:#d7d0dd;font-size:13px}.field input{width:100%;padding:11px 13px;border:1px solid #484154;border-radius:9px;background:#14131d;color:var(--text)}.field input::placeholder{color:#81798d}.submit{width:100%;border:1px solid #ebcd92;border-radius:9px;background:var(--gold);color:#251c16;padding:11px 15px;margin-top:12px;font-weight:700}.submit:hover{background:#ebcd92}.hint{color:var(--muted);font-size:12px;margin:16px 0 0;border-left:2px solid var(--gold);padding-left:10px}.result{padding:18px;border:1px solid #68547e;border-radius:10px;background:#292236}.result p{color:var(--muted)}.result button{background:#362b45;border:1px solid #69587b;border-radius:8px;color:var(--text);padding:9px 14px}.foot{text-align:center;color:#898197;font-size:11px;letter-spacing:1px;padding:0 20px 24px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr;margin:16px auto;padding:0 14px;gap:12px}.art{min-height:220px}.art svg{width:55%;left:auto}.artText{padding:18px;max-width:66%;background:none}.artText h1{font-size:25px}.artText p{font-size:12px}.top{height:60px}.panel{padding:22px}.brand{font-size:20px}.seal{height:34px;width:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
+
+<!-- ▼【文案：登录页・页首（品牌名称与「返回」连结）】 -->
 <header class="top"><a class="brand" href="midnight-archive.html"><svg class="seal" viewBox="0 0 48 56" fill="none" stroke="currentColor" aria-hidden="true"><path d="M24 2 44 10v22c0 11-12 18-20 22C16 50 4 43 4 32V10z" stroke-width="2"/><path d="M13 30V20l11 10 11-10v10M15 35h18M24 11l3 5-3 5-3-5z"/></svg><span>MBTI_16<small>STARLIGHT ARCHIVE</small></span></a><a class="back" href="midnight-archive.html">← 返回档案室</a></header>
 <main class="layout">
-<section class="art" aria-label="午夜学院插画">
+<section class="art" aria-label="星光学园插画">
 <svg viewBox="0 0 480 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><radialGradient id="glow"><stop stop-color="#c89cda" stop-opacity=".55"/><stop offset="1" stop-color="#a375ba" stop-opacity="0"/></radialGradient><linearGradient id="moon" x2=".8" y2="1"><stop stop-color="#f0d19a"/><stop offset="1" stop-color="#a77d58"/></linearGradient><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="#c9a576" stroke-opacity=".2"/></pattern></defs>
 <circle cx="240" cy="225" r="210" fill="url(#glow)"/>
@@ -18,22 +32,39 @@
 <path d="M40 453q94-24 200-13 110-12 200 13v107H40z" fill="#171622"/><path d="M55 461q100-20 185-10 95-10 185 10v45H55z" fill="url(#hatch)"/>
 <g fill="none" stroke="#c5a073" opacity=".65"><path d="M14 520q4-63 46-110m-32 77q-24-21-22-42 24 11 22 42m10-32q-9-27 6-48 10 25-6 48M466 520q-4-63-46-110m32 77q24-21 22-42-24 11-22 42m-10-32q9-27-6-48-10 25 6 48"/></g>
 </svg>
+
+<!-- ▼【文案：登录页・左侧插画上的标题文字】 -->
 <div class="artText"><div class="eyebrow">THE STARLIGHT ARCHIVE</div><h1>星光学院档案室</h1><p>十六种人格的故事，等待你翻开。</p></div>
 </section>
-<section class="panel"><div class="eyebrow">ARCHIVE ENTRY</div><h2>进入档案室</h2><p class="intro">选择登入身分，继续探索学院。</p>
-<div class="tabs" role="tablist" aria-label="登入身分"><button id="guestTab" role="tab" aria-selected="true" aria-controls="guestPanel">一般用户</button><button id="adminTab" role="tab" aria-selected="false" aria-controls="adminPanel" tabindex="-1">管理员</button></div>
-<div id="guestPanel" role="tabpanel" aria-labelledby="guestTab"><form id="guestForm"><label class="field">每日验证码<input placeholder="输入今日验证码" autocomplete="off"></label><label class="field">本次昵称<input placeholder="例如：夜读者" maxlength="24" autocomplete="off"></label><button class="submit">登入 →</button></form><p class="hint">一般用户可阅读人物设定、评论与参与问答。</p></div>
-<div id="adminPanel" role="tabpanel" aria-labelledby="adminTab" hidden><form id="adminForm"><label class="field">管理员帐号<input placeholder="输入管理员帐号" autocomplete="off"></label><label class="field">密码<input type="password" placeholder="输入密码" autocomplete="off"></label><button class="submit">登入 →</button></form><p class="hint">管理员可编辑内容、审核投稿及管理网站。</p></div>
+
+<!-- ▼【文案：登录页・右侧登录面板的标题与说明】 -->
+<section class="panel"><div class="eyebrow">ARCHIVE ENTRY</div><h2>进入档案室</h2><p class="intro">选择登录身分，继续探索学院。</p>
+
+<!-- ▼【文案：登录页・身分分页名称（一般用户／管理员）】 -->
+<div class="tabs" role="tablist" aria-label="登录身分"><button id="guestTab" role="tab" aria-selected="true" aria-controls="guestPanel">一般用户</button><button id="adminTab" role="tab" aria-selected="false" aria-controls="adminPanel" tabindex="-1">管理员</button></div>
+
+<!-- ▼【文案：登录页・一般用户登录表单（栏位名称、提示文字、按钮）】 -->
+<div id="guestPanel" role="tabpanel" aria-labelledby="guestTab"><form id="guestForm"><label class="field">每日验证码<input placeholder="输入今日验证码" autocomplete="off"></label><label class="field">本次昵称<input placeholder="例如：夜读者" maxlength="24" autocomplete="off"></label><button class="submit">登录 →</button></form><p class="hint">一般用户可阅读人物设定、留言与参与问答。</p></div>
+
+<!-- ▼【文案：登录页・管理员登录表单（栏位名称、提示文字、按钮）】 -->
+<div id="adminPanel" role="tabpanel" aria-labelledby="adminTab" hidden><form id="adminForm"><label class="field">管理员帐号<input placeholder="输入管理员帐号" autocomplete="off"></label><label class="field">密码<input type="password" placeholder="输入密码" autocomplete="off"></label><button class="submit">登录 →</button></form><p class="hint">管理员可编辑内容、审核投稿及管理网站。</p></div>
+
+<!-- ▼【文案：登录页・登录成功后的结果区块】 -->
 <div class="result" id="result" hidden role="status"><b id="resultTitle"></b><p id="resultMsg"></p><button id="returnForm">进入档案室</button> <button id="logoutBtn" hidden>登出</button></div>
-<p class="hint" id="err" role="alert" hidden></p><p class="hint">验证码请向管理员索取，每日更新，北京时间午夜失效。</p>
-</section></main><footer class="foot">✦ &nbsp; MBTI_16 · STARLIGHT ARCHIVE</footer>
+
+<!-- ▼【文案：登录页・底部提示文字】 -->
+<p class="hint" id="err" role="alert" hidden></p><p class="hint">验证码请向管理员索取，每日更新，台湾时间午夜失效。</p>
+</section></main>
+<!-- ▼【文案：登录页・页尾】 -->
+<footer class="foot">✦ &nbsp; MBTI_16 · STARLIGHT ARCHIVE</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="api.js"></script>
 <script>
 const tabs=[document.querySelector('#guestTab'),document.querySelector('#adminTab')],panels=[document.querySelector('#guestPanel'),document.querySelector('#adminPanel')],result=document.querySelector('#result');let active=0;
 function selectTab(i,focus=false){active=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});result.hidden=true;if(focus)tabs[i].focus()}
 tabs.forEach((t,i)=>{t.onclick=()=>selectTab(i);t.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();selectTab(e.key==='Home'?0:e.key==='End'?1:1-i,true)}}});
-['guestForm','adminForm'].forEach(id=>{document.getElementById(id).onsubmit=e=>{e.preventDefault();e.target.reset();panels.forEach(p=>p.hidden=true);document.querySelector('#resultTitle').textContent=active===0?'一般用户登入预览':'管理员登入预览';result.hidden=false;document.querySelector('#returnForm').focus()}});
+/* ▼【文案：登录页・登录结果与错误提示】 */
+['guestForm','adminForm'].forEach(id=>{document.getElementById(id).onsubmit=e=>{e.preventDefault();e.target.reset();panels.forEach(p=>p.hidden=true);document.querySelector('#resultTitle').textContent=active===0?'一般用户登录预览':'管理员登录预览';result.hidden=false;document.querySelector('#returnForm').focus()}});
 document.querySelector('#returnForm').onclick=()=>{selectTab(active,true)};
 
 (function(){
@@ -43,10 +74,12 @@ function done(title,msg,redirect){panels.forEach(p=>p.hidden=true);document.quer
 document.querySelector('#returnForm').onclick=go;
 document.querySelector('#logoutBtn').onclick=async()=>{await API.logout();location.reload()};
 document.getElementById('guestForm').onsubmit=async e=>{e.preventDefault();showErr('');const [c,n]=[...e.target.querySelectorAll('input')].map(i=>i.value),btn=e.target.querySelector('.submit');btn.disabled=true;
-  try{await API.guestLogin(c,n);done('登入成功','已登入为「'+n.trim()+'」，到北京时间午夜前有效。',true)}catch(x){showErr(x.message)}finally{btn.disabled=false}};
+/* ▼【文案：登录页・登录结果与错误提示】 */
+  try{await API.guestLogin(c,n);done('登录成功','已登录为「'+n.trim()+'」，到台湾时间午夜前有效。',true)}catch(x){showErr(x.message)}finally{btn.disabled=false}};
 document.getElementById('adminForm').onsubmit=async e=>{e.preventDefault();showErr('');const [u,p]=[...e.target.querySelectorAll('input')].map(i=>i.value),btn=e.target.querySelector('.submit');btn.disabled=true;
-  try{await API.adminLogin(u,p);done('管理员登入成功','正在前往档案室…',true)}catch(x){showErr(x.message)}finally{btn.disabled=false}};
-API.role().then(r=>{if(r.role!=='visitor'){done('目前已登入',r.role==='admin'?'身分：管理员':'身分：一般用戶「'+r.nickname+'」',false);document.querySelector('#logoutBtn').hidden=false}}).catch(()=>{});
+/* ▼【文案：登录页・登录结果与错误提示】 */
+  try{await API.adminLogin(u,p);done('管理员登录成功','正在前往档案室…',true)}catch(x){showErr(x.message)}finally{btn.disabled=false}};
+/* ▼【文案：登录页・登录结果与错误提示】 */
+API.role().then(r=>{if(r.role!=='visitor'){done('目前已登录',r.role==='admin'?'身分：管理员':'身分：一般用户「'+r.nickname+'」',false);document.querySelector('#logoutBtn').hidden=false}}).catch(()=>{});
 })();
-</script><script src="zh-hans.js"></script>
-</body></html>
+</script></body></html>
