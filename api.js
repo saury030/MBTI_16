@@ -5,7 +5,7 @@
 const SUPABASE_URL = 'https://inofbreplhycibpmmokz.supabase.co', SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlub2ZicmVwbGh5Y2licG1tb2t6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4Mzc3MTYsImV4cCI6MjExMzQxMzcxNn0.hqwYfq8DJlOXza5oec7k_swGEmh42q2meaqtrafPI1M';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const ERR = { invalid_code: '驗證碼錯誤或已失效', bad_nick: '暱稱需為 1–24 字', login_required: '請先登入', too_many_pending: '待審投稿過多，請稍後再試',
-  bad_content: '內容不可空白或超過 2000 字', bad_title: '標題需為 1–80 字', forbidden: '沒有權限', not_found: '找不到內容' };
+  bad_content: '內容不可空白或超過 2000 字', bad_title: '標題需為 1–80 字', forbidden: '沒有權限', bad_category: '分類不存在', duplicate: '名稱已存在', bad_name: '名稱需為 1–30 字', not_found: '找不到內容' };
 const ok = ({ data, error }) => { if (error) throw new Error(ERR[error.message] || error.message); return data; };
 const day = t => (t || '').slice(0, 10);
 const uid = async () => (await sb.auth.getUser()).data.user?.id;
@@ -41,16 +41,16 @@ window.MBTI = {
   // ---- 公開內容 ----
   async posts() {
     return ok(await sb.from('posts').select('*').order('published_at', { ascending: false }))
-      .map(p => ({ id: p.id, title: p.title, category: p.category, summary: p.summary, content: p.content, date: p.published_at, kind: p.kind }));
+      .map(p => ({ id: p.id, title: p.title, category: p.category, summary: p.summary, content: p.content, date: p.published_at, kind: p.kind, tags: p.tags || [], author: p.author || '' }));
   },
   async comments(postId) {
     return ok(await sb.from('items').select('*').eq('kind', 'comment').eq('post_id', postId).eq('status', 'approved').order('created_at'))
-      .map(c => ({ id: c.id, postId: c.post_id, author: c.author, content: c.content, date: day(c.created_at) }));
+      .map(c => ({ id: c.id, postId: c.post_id, parentId: c.parent_id, author: c.author, content: c.content, date: day(c.created_at) }));
   },
   async questions() {
     const rows = ok(await sb.from('items').select('*').in('kind', ['question', 'answer']).eq('status', 'approved').order('created_at', { ascending: false }));
     const ans = rows.filter(x => x.kind === 'answer');
-    return rows.filter(x => x.kind === 'question').map(q => ({ id: q.id, title: q.title, content: q.content, author: q.author, date: day(q.created_at),
+    return rows.filter(x => x.kind === 'question').map(q => ({ id: q.id, title: q.title, content: q.content, author: q.author, date: day(q.created_at), tags: q.tags || [], category: q.category || '',
       answers: ans.filter(a => a.parent_id === q.id).map(a => ({ id: a.id, author: a.author, content: a.content, date: day(a.created_at) })) }));
   },
   async edges() { return ok(await sb.from('graph_edges').select('*')); },
@@ -61,9 +61,12 @@ window.MBTI = {
   },
 
   // ---- 投稿 / 修改自己的投稿 ----
-  submit: async (kind, v, ref) => ok(await sb.rpc('submit_item', { p_kind: kind, p_post_id: kind === 'comment' ? ref : null,
-    p_parent_id: kind === 'answer' ? ref : null, p_title: v.title || null, p_content: v.content })),
-  editOwn: async (id, v) => ok(await sb.rpc('edit_item', { p_id: id, p_title: v.title || null, p_content: v.content })),
+  submit: async (kind, v, ref) => ok(await sb.rpc('submit_item', { p_kind: kind,
+    p_post_id: kind === 'comment' && typeof ref === 'number' ? ref : null,
+    p_parent_id: (kind === 'answer' || kind === 'comment') && typeof ref === 'string' ? ref : null,
+    p_title: v.title || null, p_content: v.content, p_tags: v.tags || [], p_category: v.category || '' })),
+  editOwn: async (id, v) => ok(await sb.rpc('edit_item', { p_id: id, p_title: v.title || null, p_content: v.content,
+    p_tags: v.tags ?? null, p_category: v.category ?? null })),
   async mine() {                                                       // 我的投稿：每筆含 status，以及待審的修改版 pendingEdit
     const me = await uid();
     const items = ok(await sb.from('items').select('*').eq('owner', me).order('created_at', { ascending: false }));
@@ -74,7 +77,7 @@ window.MBTI = {
   // ---- 管理員 ----
   async pending() {
     return { items: ok(await sb.from('items').select('*').eq('status', 'pending').order('created_at')),
-             edits: ok(await sb.from('revisions').select('*, items(kind,author,title,content)').eq('status', 'pending').order('created_at')) };
+             edits: ok(await sb.from('revisions').select('*, items(kind,author,title,content,tags,category)').eq('status', 'pending').order('created_at')) };
   },
   review: async (id, approve) => ok(await sb.rpc('review_item', { p_id: id, p_approve: approve })),
   reviewEdit: async (id, approve) => ok(await sb.rpc('review_revision', { p_id: id, p_approve: approve })),
@@ -83,21 +86,46 @@ window.MBTI = {
   rotateCode: async () => ok(await sb.rpc('rotate_code')),
   revokeCode: async id => ok(await sb.from('daily_codes').update({ revoked: true }).eq('id', id)),
   async savePost(p) {
-    const row = { title: p.title, category: p.category, summary: p.summary, content: p.content, kind: p.kind ?? 0 };
+    const row = { title: p.title, category: p.category || '', summary: p.summary || '', content: p.content, kind: p.kind ?? 0, tags: p.tags ?? [] };
     return ok(p.id ? await sb.from('posts').update(row).eq('id', p.id) : await sb.from('posts').insert(row));
   },
   deletePost: async id => ok(await sb.from('posts').delete().eq('id', id)),
   saveCharacter: async (type, c) => ok(await sb.from('characters').upsert({ type, name: c.name, bio: c.bio, relations: c.relations, updated_at: new Date().toISOString() })),
   saveEdge: async e => ok(await sb.from('graph_edges').upsert(e)),
   removeEdge: async (a, b) => ok(await sb.from('graph_edges').delete().eq('a', a).eq('b', b)),
+  async publications() { return ok(await sb.from('items').select('*').eq('kind', 'publication').eq('status', 'approved').order('created_at', { ascending: false })); },
+  async topics() {
+    const r = ok(await sb.from('topic_categories').select('*').order('sort').order('name'));
+    return { names: r.map(x => x.name), roles: Object.fromEntries(r.map(x => [x.name, x.role])) };
+  },
+  async tagNames() { return ok(await sb.from('tag_names').select('name')).map(x => x.name); },
+  async archiveFiles() { return ok(await sb.from('archive_files').select('*').order('number')); },
+  async storyClues() { const m = {}; ok(await sb.from('story_clues').select('*')).forEach(r => { (m[String(r.post_id)] = m[String(r.post_id)] || []).push(r.file_id); }); return m; },
+  saveTag: async n => ok(await sb.from('tag_names').insert({ name: n })),
+  async saveTopic(name) {
+    const r = ok(await sb.from('topic_categories').select('sort').order('sort', { ascending: false }).limit(1));
+    return ok(await sb.from('topic_categories').insert({ name, sort: (r[0]?.sort || 0) + 1 }));
+  },
+  renameTopic: async (a, b) => ok(await sb.rpc('rename_topic', { p_old: a, p_new: b })),
+  removeTopic: async n => ok(await sb.rpc('remove_topic', { p_name: n })),
+  async saveArchive(f) {
+    const row = { number: f.number, title: f.title, category: f.category, content: f.content };
+    return ok(f.id ? await sb.from('archive_files').update(row).eq('id', f.id) : await sb.from('archive_files').insert(row));
+  },
+  deleteArchive: async id => ok(await sb.from('archive_files').delete().eq('id', id)),
+  async saveClues(postId, fileIds) {
+    ok(await sb.from('story_clues').delete().eq('post_id', postId));
+    if (fileIds.length) ok(await sb.from('story_clues').insert(fileIds.map(file_id => ({ post_id: postId, file_id }))));
+  },
+  updateItem: async (id, v) => ok(await sb.from('items').update({ title: v.title ?? null, content: v.content, tags: v.tags ?? [], category: v.category ?? '' }).eq('id', id)),
   async adminAdd(kind, v) {                                            // 管理員的留言、問題、回答不用審核
-    return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null,
+    return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '',
       content: v.content, author: v.author || '檔案員', owner: await uid(), status: 'approved', approved_at: new Date().toISOString() }));
   },
   deleteItem: async id => ok(await sb.from('items').delete().eq('id', id)),
   async allComments() {
     return ok(await sb.from('items').select('*').eq('kind', 'comment').eq('status', 'approved').order('created_at'))
-      .map(c => ({ id: c.id, postId: c.post_id, author: c.author, content: c.content, date: day(c.created_at) }));
+      .map(c => ({ id: c.id, postId: c.post_id, parentId: c.parent_id, author: c.author, content: c.content, date: day(c.created_at) }));
   },
 };
 })();
