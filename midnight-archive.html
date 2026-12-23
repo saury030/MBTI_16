@@ -101,6 +101,26 @@
 <link rel="apple-touch-icon" href="./mbti-notifications-apple.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="星光学院档案室">
+<style>
+.submissionNotice{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:flex-start;gap:11px;width:min(430px,calc(100vw - 36px));padding:15px;border:1px solid #678c78;border-radius:13px;background:#24342e;color:#edf8ef;box-shadow:0 8px 28px #0008;animation:submissionNoticeIn .2s ease}
+.submissionNotice[hidden]{display:none!important}
+.submissionNotice [hidden]{display:none!important}
+.submissionNotice .noticeMark{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:50%;background:#426b52;color:#e6f8e8;font-size:19px;font-weight:700}
+.submissionNotice .noticeCopy{flex:1;min-width:0}
+.submissionNotice strong{display:block;font-size:17px;line-height:1.4}
+.submissionNotice p{margin:3px 0 0;font-size:13px;line-height:1.55;color:#d1e3d5}
+.submissionNotice .noticeActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.submissionNotice button{color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:2px}
+.submissionNotice .noticeClose{font-size:22px;line-height:1;text-decoration:none;padding:0 3px}
+.submissionNotice[data-kind="error"]{background:#3c2930;border-color:#a66a76;color:#fff1f1}
+.submissionNotice[data-kind="error"] .noticeMark{background:#714451}
+.submissionNotice[data-kind="error"] p{color:#f1d6dc}
+.submissionFormError{margin:8px 0;color:#ffc6cb;font-size:13px;line-height:1.5}
+@keyframes submissionNoticeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.submissionNotice{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto}}
+@media(prefers-reduced-motion:reduce){.submissionNotice{animation:none}}
+
+</style>
 </head>
 <body>
 <div class="shell">
@@ -117,6 +137,51 @@
 <!-- ▼【文案：固定画面（侧边栏、页首、弹窗外框）】 -->
 <dialog class="dialog" id="dialog"><div class="dialogHead"><h2 id="dialogTitle"></h2><button class="close" id="closeDialog" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
+<div id="submissionNotice" class="submissionNotice" hidden data-kind="success">
+  <span class="noticeMark" aria-hidden="true">✓</span>
+  <div class="noticeCopy">
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <strong id="submissionNoticeTitle"></strong>
+      <p id="submissionNoticeDetail"></p>
+    </div>
+    <div class="noticeActions"><button type="button" id="submissionNoticeMine" hidden>查看我的投稿</button></div>
+  </div>
+  <button type="button" class="noticeClose" id="submissionNoticeClose" aria-label="关闭提示">×</button>
+</div>
+<script>
+let submissionNoticeTimer,submissionNoticeVersion=0;
+function hideSubmissionNotice(){
+  const notice=document.querySelector('#submissionNotice');
+  notice.hidden=true;clearTimeout(submissionNoticeTimer);
+}
+function showSubmissionNotice(title,detail,mine=false,kind='success'){
+  const notice=document.querySelector('#submissionNotice');
+  const version=++submissionNoticeVersion;
+  clearTimeout(submissionNoticeTimer);
+  notice.dataset.kind=kind;
+  notice.querySelector('.noticeMark').textContent=kind==='success'?'✓':'!';
+  document.querySelector('#submissionNoticeTitle').textContent=title;
+  document.querySelector('#submissionNoticeDetail').textContent=detail;
+  document.querySelector('#submissionNoticeMine').hidden=!mine;
+  notice.hidden=false;
+  submissionNoticeTimer=setTimeout(hideSubmissionNotice,15000);
+  return version;
+}
+function warnSubmissionRefresh(version){
+  if(version!==submissionNoticeVersion)return;
+  const detail=document.querySelector('#submissionNoticeDetail');
+  detail.textContent+=' 页面列表暂时无法更新，可稍后重新载入。';
+}
+function showSubmissionFormError(form,message){
+  let error=form.querySelector('.submissionFormError');
+  if(!error){error=document.createElement('p');error.className='submissionFormError';error.setAttribute('role','alert');form.append(error)}
+  error.textContent=message;
+}
+document.querySelector('#submissionNoticeClose').onclick=hideSubmissionNotice;
+document.querySelector('#submissionNoticeMine').onclick=()=>{hideSubmissionNotice();navigate('mine')};
+document.querySelector('#submissionNotice').addEventListener('focusin',()=>clearTimeout(submissionNoticeTimer));
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="api.js"></script>
 <script>
@@ -832,6 +897,38 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
   }catch(err){toast(err.message||'操作失败')}});
 
+const submissionsInFlight=new WeakSet();
+async function submitWithFeedback(form,operation,title,detail,mine){
+  if(submissionsInFlight.has(form))return;
+  submissionsInFlight.add(form);
+  form.querySelector('.submissionFormError')?.remove();
+  const controls=Array.from(form.querySelectorAll('input,textarea,select,button'));
+  const previous=controls.map(el=>({el,disabled:el.disabled,
+    html:el.matches('button:not([type]),button[type="submit"]')?el.innerHTML:null}));
+  controls.forEach(el=>{el.disabled=true});
+  previous.forEach(({el,html})=>{if(html!==null)el.textContent='送出中…'});
+  form.setAttribute('aria-busy','true');
+  try{
+    await operation();
+  }catch(err){
+    const message='未能确认送出。'+(err?.message||'请检查网络后重试。');
+    if(form.isConnected&&(!dialog.contains(form)||dialog.open))showSubmissionFormError(form,message);
+    else showSubmissionNotice('送出未确认',message,false,'error');
+    return;
+  }finally{
+    previous.forEach(({el,disabled,html})=>{el.disabled=disabled;if(html!==null)el.innerHTML=html});
+    form.removeAttribute('aria-busy');
+    submissionsInFlight.delete(form);
+  }
+  if(dialog.open&&dialog.contains(form))dialog.close();
+  else if(form.isConnected){
+    if(form.contains(document.activeElement))document.activeElement.blur();
+    form.reset();
+  }
+  const version=showSubmissionNotice(title,detail,mine);
+  void Promise.resolve().then(()=>refresh()).catch(()=>warnSubmissionRefresh(version));
+}
+
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
@@ -839,9 +936,8 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：其他界面文字】 */
     if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('昵称已更新')}
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
-/* ▼【文案：其他界面文字】 */
-      await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
-/* ▼【文案：其他界面文字】 */
+      await submitWithFeedback(f,()=>API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null}),
+        '修改已送交审核','修改内容已收到。可到「我的投稿」查看进度。',true)}
     else if(d.form==='character'){stop(e);const id=d.id||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));await API.saveCharacter({id,name:v.name,mbti:v.mbti,bio:v.bio,relations:v.relations,sort:CH[id]?CH[id].sort:(Math.max(0,...Object.values(CH).map(c=>c.sort))+1)});if(v.avatar!==undefined)await API.saveAvatar(id,v.avatar||null);dialog.close();await refresh(d.id?'人物设定已储存':'人物已新增')}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-graph-form]')){stop(e);if(v.a===v.b){toast('请选择两位不同人物');return}
@@ -856,19 +952,18 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
     else if(d.form==='profile'){stop(e);dialog.close()}
 /* ▼【文案：其他界面文字】 */
     else if(f.matches('[data-publication-form]')){stop(e);if(ROLE.role==='visitor'){needLogin('投稿校内刊物');return}
-      const o={title:v.title,content:v.content,tags:tg||[],category:v.category||''};
-      if(ROLE.role==='admin')await API.adminAdd('publication',{...o,author:dispName()});else await API.submit('publication',o,null);
-/* ▼【文案：其他界面文字】 */
-      dialog.close();await refresh(ROLE.role==='admin'?'刊物已发布':'刊物已送审，可至「我的投稿」查看')}
+      const o={title:v.title,content:v.content,tags:tg||[],category:v.category||''},admin=ROLE.role==='admin';
+      await submitWithFeedback(f,()=>admin?API.adminAdd('publication',{...o,author:dispName()}):API.submit('publication',o,null),
+        admin?'刊物已发布':'投稿已送交审核',
+        admin?'刊物已成功发布。':'刊物已收到。可到「我的投稿」查看审核进度。',!admin)}
     else if(['comment','question','answer'].includes(d.form)){stop(e);
-/* ▼【文案：其他界面文字】 */
       if(ROLE.role==='visitor'){needLogin('留言与提问');return}
       const kind=d.form,rid=Number(d.id),ref=kind==='question'?null:(U[rid]??(kind==='comment'?rid:null)),
-        o={title:v.title,content:v.content,tags:tg||[],category:v.category||''};
-      if(ROLE.role==='admin')await API.adminAdd(kind,{...o,author:dispName(),post_id:kind==='comment'&&typeof ref==='number'?ref:null,parent_id:typeof ref==='string'?ref:null});
-      else await API.submit(kind,o,ref);
-/* ▼【文案：其他界面文字】 */
-      if(dialog.open)dialog.close();await refresh(ROLE.role==='admin'?'已发布':'投稿已送审，可至「我的投稿」查看')}
+        o={title:v.title,content:v.content,tags:tg||[],category:v.category||''},admin=ROLE.role==='admin';
+      const label=({comment:'留言',question:'问题',answer:'回答'})[kind];
+      await submitWithFeedback(f,()=>admin?API.adminAdd(kind,{...o,author:dispName(),post_id:kind==='comment'&&typeof ref==='number'?ref:null,parent_id:typeof ref==='string'?ref:null}):API.submit(kind,o,ref),
+        admin?'已发布':label+'已送交审核',
+        admin?label+'已成功发布。':label+'已收到。审核通过后会公开显示，可到「我的投稿」查看进度。',!admin)}
     else if(f.matches('[data-archive-form]')){stop(e);const id=Number(d.archiveForm)||0,number=String(Number(v.number)).padStart(3,'0');
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
       if(archiveFiles().some(a=>Number(a.number)===Number(number)&&a.id!==id)){toast('此编号已存在，请使用其他编号');return}
