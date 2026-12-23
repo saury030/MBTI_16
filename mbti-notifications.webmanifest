@@ -1,0 +1,22 @@
+{
+  "id": "./midnight-archive.html",
+  "name": "星光学院档案室",
+  "short_name": "星光档案室",
+  "start_url": "./midnight-archive.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171623",
+  "theme_color": "#292035",
+  "icons": [
+    {
+      "src": "./mbti-notifications-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./mbti-notifications-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -96,6 +96,11 @@
 </style><style>.categoryBadge{display:inline-flex;align-items:center;border:1px solid #725b47;border-radius:6px;background:#35291f;color:#e5c68e;padding:2px 8px;font-size:11px;margin:4px 0}.categoryTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.categoryTools select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.categoryManagerForm{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.categoryManagerForm .field{flex:1;min-width:140px;margin:0}.categoryHint{font-size:11px;color:var(--muted);margin:4px 0}</style><style>#reset{display:none}</style>
 <style>.contentImg{display:block;max-width:100%;max-height:520px;margin:12px auto;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}.contentImg.big{max-height:none;cursor:zoom-out}</style>
 <style>.graphInfo .muted{white-space:pre-wrap}.cardBody p,.forumEntry p,.characterIntro p,.adminLine span{white-space:pre-line}</style>
+
+<link rel="manifest" href="./mbti-notifications.webmanifest">
+<link rel="apple-touch-icon" href="./mbti-notifications-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="星光学院档案室">
 </head>
 <body>
 <div class="shell">
@@ -890,4 +895,152 @@ render();
 load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.innerHTML='<div class="empty">无法连线到数据库，请稍后再试。<br><small>'+esc(err.message)+'</small></div>'});
 })();
 </script>
+<style>
+.reviewNotifyActions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.reviewNotifyPanel [data-review-notify-message]{color:var(--gold);font-size:13px}
+.reviewNotifyPanel details{margin-top:10px;color:var(--muted);font-size:13px}
+.reviewNotifyPanel summary{cursor:pointer}
+.reviewNotifyPanel [hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  const preferenceKey='mbti16:review-notifications';
+  let enabled=false,watching=false,checking=false,seen=null,workerPromise=null,feedback='',routed=false;
+  try{enabled=localStorage.getItem(preferenceKey)==='on'}catch(e){}
+  function savePreference(value){
+    enabled=value;
+    try{localStorage.setItem(preferenceKey,value?'on':'off')}catch(e){}
+  }
+  function supported(){
+    return window.isSecureContext&&'Notification' in window&&'serviceWorker' in navigator;
+  }
+  function stateText(){
+    if(!supported())return '当前浏览器无法使用此通知功能。请从主画面打开网站，或使用支持通知的浏览器。';
+    if(Notification.permission==='denied')return '通知权限已关闭，请到手机的通知或浏览器网站设置中开启。';
+    if(Notification.permission==='granted')return enabled?'已开启本页待审提醒。':'已允许通知，尚未开启本页提醒。';
+    return '尚未允许通知。请点击「开启通知权限」。';
+  }
+  function updatePanel(){
+    const panel=document.querySelector('[data-review-notify-panel]');if(!panel)return;
+    panel.querySelector('[data-review-notify-state]').textContent=stateText();
+    panel.querySelector('[data-review-notify-message]').textContent=feedback;
+    const enable=panel.querySelector('[data-review-notify-enable]');
+    const pause=panel.querySelector('[data-review-notify-pause]');
+    const test=panel.querySelector('[data-review-notify-test]');
+    enable.hidden=enabled&&supported()&&Notification.permission==='granted';
+    pause.hidden=!enabled;
+    test.disabled=!supported()||Notification.permission!=='granted';
+  }
+  function workerReady(){
+    if(!workerPromise){
+      workerPromise=(async()=>{
+        await navigator.serviceWorker.register(new URL('mbti-notifications-worker.js',location.href),{scope:'./'});
+        return await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_,reject)=>setTimeout(()=>reject(new Error('通知组件启动超时')),20000))
+        ]);
+      })().catch(e=>{workerPromise=null;throw e});
+    }
+    return workerPromise;
+  }
+  async function showNotice(body,tag){
+    const registration=await workerReady();
+    await registration.showNotification('星光学院档案室',{
+      body,tag,data:{kind:'review'},icon:new URL('mbti-notifications-icon-192.png',location.href).href
+    });
+  }
+  async function checkPending(){
+    if(!watching||checking||!IS_ADMIN)return;
+    checking=true;
+    try{
+      const pending=await window.MBTI.pending();
+      if(!watching||!IS_ADMIN)return;
+      const current=new Set([
+        ...pending.items.map(x=>'item:'+x.id),
+        ...pending.edits.map(x=>'edit:'+x.id)
+      ]);
+      if(seen!==null){
+        const count=[...current].filter(id=>!seen.has(id)).length;
+        if(count){
+          await showNotice('有 '+count+' 项新内容等待审核。点击查看编辑面板。','mbti-review-pending');
+          feedback='已显示新的待审提醒。';updatePanel();
+        }
+      }
+      seen=current;
+    }catch(e){
+      feedback='暂时无法检查待审内容或显示通知。请稍后重试。';updatePanel();
+    }finally{checking=false}
+  }
+  function syncWatch(){
+    const should=IS_ADMIN&&enabled&&supported()&&Notification.permission==='granted';
+    if(should&&!watching){watching=true;seen=null;void checkPending()}
+    if(!should&&watching){watching=false;seen=null}
+  }
+  async function enableNotifications(){
+    if(!IS_ADMIN)return;
+    try{
+      if(!supported()){feedback='此浏览器目前无法开启通知。';updatePanel();return}
+      const permission=Notification.permission==='default'
+        ?await Notification.requestPermission():Notification.permission;
+      if(permission!=='granted'){
+        feedback=permission==='denied'?'请在手机设置中允许此网站通知。':'尚未授权通知。';
+        updatePanel();return;
+      }
+      await workerReady();
+      savePreference(true);feedback='通知权限已开启。可以按「发送测试通知」。';
+      syncWatch();updatePanel();
+    }catch(e){feedback='通知组件启动失败，请重新载入后再试。';updatePanel()}
+  }
+  const oldAdmin=admin;
+  admin=function(){
+    const panel='<section class="section box reviewNotifyPanel" data-review-notify-panel>'+
+      '<div class="eyebrow">REVIEW NOTIFICATIONS</div><h2>手机待审提醒</h2>'+
+      '<p class="muted" data-review-notify-state role="status"></p>'+
+      '<div class="reviewNotifyActions">'+
+      '<button class="primary" type="button" data-review-notify-enable>开启通知权限</button>'+
+      '<button class="secondary" type="button" data-review-notify-test>发送测试通知</button>'+
+      '<button class="secondary" type="button" data-review-notify-pause hidden>暂停本页提醒</button></div>'+
+      '<p data-review-notify-message role="status"></p>'+
+      '<p class="muted">目前会在网站运行期间检查待审内容。关闭网站或手机暂停网页后，提醒可能停止。远端推播尚未接通。</p>'+
+      '<details><summary>手机开启通知的方法</summary>'+
+      '<p>iPhone 请从主画面打开网站，点击开启并选择允许。若已拒绝，请检查「设置 → 通知」中的网页应用。需使用支持网页通知的 iOS 版本。</p>'+
+      '<p>Android 可检查浏览器的网站通知设置，以及系统中浏览器的通知设置。</p></details></section>';
+    return oldAdmin().replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+panel);
+  };
+  const oldRender=render;
+  render=function(){
+    oldRender();updatePanel();syncWatch();
+    if(IS_ADMIN&&!routed&&new URL(location.href).searchParams.get('review')==='1'){
+      routed=true;
+      const url=new URL(location.href);url.searchParams.delete('review');
+      history.replaceState(history.state,'',url.href);
+      if(page!=='admin')navigate('admin');
+    }
+  };
+  window.addEventListener('click',e=>{
+    const b=e.target.closest?.('button');if(!b)return;
+    if(b.hasAttribute('data-review-notify-enable')){
+      e.preventDefault();e.stopImmediatePropagation();void enableNotifications();
+    }else if(b.hasAttribute('data-review-notify-pause')){
+      e.preventDefault();e.stopImmediatePropagation();
+      savePreference(false);feedback='已暂停本页提醒。';syncWatch();updatePanel();
+    }else if(b.hasAttribute('data-review-notify-test')){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!IS_ADMIN||!supported()||Notification.permission!=='granted')return;
+      void showNotice('这是一则测试通知。点击可打开编辑面板。','mbti-review-test')
+        .then(()=>{feedback='测试通知已交给浏览器显示。';updatePanel()})
+        .catch(()=>{feedback='测试通知失败，请检查手机通知设置。';updatePanel()});
+    }
+  },true);
+  setInterval(()=>void checkPending(),60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkPending()});
+  window.addEventListener('online',()=>void checkPending());
+  window.addEventListener('storage',e=>{
+    if(e.key!==preferenceKey)return;
+    enabled=e.newValue==='on';syncWatch();updatePanel();
+  });
+  syncWatch();
+})();
+</script>
+
 </body></html>
