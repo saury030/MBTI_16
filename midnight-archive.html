@@ -194,7 +194,7 @@ function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>�
 const types=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
 /* ▼【文案：人物称号（每种人格的称号，新增人物时下拉选单也会显示）】 */
 const traits={INTJ:'策划者',INTP:'研究者',ENTJ:'领导者',ENTP:'辩思者',INFJ:'洞察者',INFP:'理想者',ENFJ:'引导者',ENFP:'探索者',ISTJ:'记录者',ISFJ:'守护者',ESTJ:'执行者',ESFJ:'协调者',ISTP:'技艺者',ISFP:'创作者',ESTP:'行动者',ESFP:'表演者'};
-const TRAITS0={...traits},MBTI16=[...types];let CH={},PROF={};const lab=t=>CH[t]?CH[t].mbti:t,cname=t=>CH[t]?CH[t].name:t;
+const TRAITS0={...traits},MBTI16=[...types];let CH={},PROF={},IS_ADMIN=false;const lab=t=>CH[t]?CH[t].mbti:t,cname=t=>CH[t]?CH[t].name:t;
 
 /* ▼【文案：人物图鉴页】 */
 function characters(){return '<div class="eyebrow">CHARACTER INDEX</div><h1 class="pageTitle">人物图鉴</h1><p class="notice">目前为示范人物索引，称号可作为正式角色设定的起点。</p><div class="grid">'+types.map(t=>'<button class="charTile" data-char="'+t+'"><strong>'+esc(lab(t))+'</strong><span>'+traits[t]+'</span><div class="muted">查看设定 →</div></button>').join('')+'</div>'}
@@ -436,8 +436,9 @@ let defaults={'公告':['公告','学院生活'],'人物笔记':['人物笔记']
 /* ▼⚠【勿改】资料用字串｜这里的中文是「资料用的名称」，要和数据库里已存的内容一致；乱改会让分类或筛选失效。要改请先告诉我，或连同数据库一起改。 */
 return defaults[x.category]||(Array.isArray(x.answers)?['讨论']:[]);
 }
-function tagCatalog(){
-let list=[...(Array.isArray(data.tagNames)?data.tagNames:[]),...data.posts.flatMap(recordTags),...data.questions.flatMap(recordTags)];
+function tagCatalog(all){
+let posts=all?data.posts:data.posts.filter(p=>postRole(p)!=='story');
+let list=[...(Array.isArray(data.tagNames)?data.tagNames:[]),...posts.flatMap(recordTags),...data.questions.flatMap(recordTags)];
 return parseTagsWide(list);
 }
 function parseTagsWide(list){let out=[];list.forEach(v=>{let t=parseTags([v])[0];if(t&&!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)});return out.sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
@@ -466,7 +467,7 @@ return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & D
 const renderForumBase=render;render=function(){renderForumBase();if(page==='articles')content.innerHTML=forumPage()};
 function tagEditorHtml(tags){
 /* ▼【文案：标签输入栏】 */
-return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog().slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
+return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
 }
 function attachTagEditor(tags){
 let form=document.querySelector('#dialogBody form');if(!form)return;
@@ -482,7 +483,7 @@ let x=queue().find(a=>a.id===id);reviewTags(id,approve);
 if(approve&&x?.kind==='question'&&x.tags!==undefined&&!queue().some(a=>a.id===id)){let q=data.questions.find(q=>q.id===(x.targetId||x.id));if(q){q.tags=parseTags(x.tags);save();render()}}
 };
 /* ▼【文案：后台・标签管理】 */
-function tagManager(){return '<section class="section box"><div class="eyebrow">HASHTAG MANAGEMENT</div><h2>标签管理</h2><form class="tagCreate" data-tag-create><label class="field">新增标签<input name="tag" maxlength="19" required placeholder="例如：校庆"></label><button class="primary">建立标签</button></form><div class="tagPills">'+tagCatalog().map(t=>'<span class="hashPill">#'+esc(t)+'</span>').join('')+'</div><p class="muted">编辑文章或提出问题时，也可直接输入新的 hashtag。</p></section>'}
+function tagManager(){return '<section class="section box"><div class="eyebrow">HASHTAG MANAGEMENT</div><h2>标签管理</h2><form class="tagCreate" data-tag-create><label class="field">新增标签<input name="tag" maxlength="19" required placeholder="例如：校庆"></label><button class="primary">建立标签</button></form><div class="tagPills">'+tagCatalog(true).map(t=>'<span class="hashPill">#'+esc(t)+'</span>').join('')+'</div><p class="muted">编辑文章或提出问题时，也可直接输入新的 hashtag。</p></section>'}
 const adminTags=admin;admin=function(){return adminTags()+tagManager()};
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return;let d=b.dataset;
@@ -757,7 +758,7 @@ const basePortrait=portrait;portrait=function(t){if(!types.length)return '';if(!
 let sched=false;new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;hydrate(document.body);decorate(document.body);restrictCats(document.body)})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const i=e.target;if(i.classList?.contains('contentImg'))i.classList.toggle('big')});
 async function load(){
-  ROLE=await API.role();
+  ROLE=await API.role();IS_ADMIN=ROLE.role==='admin';
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
@@ -866,7 +867,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-tag-create]')){stop(e);const t=parseTags(v.tag)[0];if(!t){toast('请输入有效标签');return}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-      if(tagCatalog().some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
+      if(tagCatalog(true).some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
     else if(f.matches('[data-topic-create],[data-topic-rename]')){stop(e);const rename=f.hasAttribute('data-topic-rename'),old=rename?d.topicRename:'',n=validTopic(v.name,old);if(!n)return;
       if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n,v.role||'article');
 /* ▼【文案：其他界面文字】 */

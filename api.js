@@ -9,7 +9,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const ERR = { invalid_code: '验证码错误或已失效', bad_nick: '昵称需为 1–24 字', login_required: '请先登录', too_many_pending: '待审投稿过多，请稍后再试',
   // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
   bad_content: '内容不可空白或超过 2000 字', bad_title: '标题需为 1–80 字', forbidden: '没有权限', bad_category: '分类不存在', duplicate: '名称已存在', bad_name: '名称需为 1–30 字', reserved_nick: '昵称不可包含「档案员」或「管理员」', not_found: '找不到内容',
-  images_not_allowed: '留言、提问与回答不能包含图片', bad_image: '图片只能使用自己上传的图片', too_many_images: '一篇刊物最多放 5 张图片', category_not_allowed: '该分类不开放投稿' };
+  images_not_allowed: '留言、提问与回答不能包含图片', bad_image: '图片只能使用自己上传的图片', too_many_images: '一篇刊物最多放 5 张图片', category_not_allowed: '该分类不开放投稿', tag_not_allowed: '该标签不开放投稿，请换一个' };
 const ok = ({ data, error }) => { if (error) throw new Error(ERR[error.message] || error.message); return data; };
 const day = t => (t || '').slice(0, 10);
 const uid = async () => (await sb.auth.getUser()).data.user?.id;
