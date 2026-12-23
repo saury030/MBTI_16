@@ -436,10 +436,20 @@ let defaults={'公告':['公告','学院生活'],'人物笔记':['人物笔记']
 /* ▼⚠【勿改】资料用字串｜这里的中文是「资料用的名称」，要和数据库里已存的内容一致；乱改会让分类或筛选失效。要改请先告诉我，或连同数据库一起改。 */
 return defaults[x.category]||(Array.isArray(x.answers)?['讨论']:[]);
 }
-function tagCatalog(all){
-let posts=all?data.posts:data.posts.filter(p=>postRole(p)!=='story');
-let list=[...(Array.isArray(data.tagNames)?data.tagNames:[]),...posts.flatMap(recordTags),...data.questions.flatMap(recordTags)];
-return parseTagsWide(list);
+function tagCatalog(all=false,scope='articles'){
+const questionTags=data.questions.flatMap(recordTags);
+if(scope==='questions')return parseTagsWide(questionTags);
+const posts=all?data.posts:data.posts.filter(p=>postRole(p)!=='story');
+const postTags=posts.flatMap(recordTags);
+const named=Array.isArray(data.tagNames)?data.tagNames:[];
+if(scope==='all')return parseTagsWide([...named,...postTags,...questionTags]);
+const questionKeys=new Set(questionTags.map(t=>t.toLowerCase()));
+const postKeys=new Set(postTags.map(t=>t.toLowerCase()));
+const articleNames=named.filter(n=>{
+  const key=parseTags([n])[0]?.toLowerCase();
+  return key&&(!questionKeys.has(key)||postKeys.has(key));
+});
+return parseTagsWide([...articleNames,...postTags]);
 }
 function parseTagsWide(list){let out=[];list.forEach(v=>{let t=parseTags([v])[0];if(t&&!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)});return out.sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
 let feedTag='',feedView='all',feedSort='recent';
@@ -462,22 +472,22 @@ let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.fi
 if(feedCategoryChosen)list=list.filter(x=>topicOf(x)===feedCategory);if(feedTag)list=list.filter(x=>recordTags(x).some(t=>t.toLowerCase()===feedTag.toLowerCase()));
 list.sort((a,b)=>{let count=x=>isQ?x.answers.length:data.comments.filter(c=>c.postId===x.id).length;return feedSort==='discussion'?count(b)-count(a)||String(b.date).localeCompare(String(a.date)):String(b.date).localeCompare(String(a.date))});
 /* ▼【文案：文章与刊物页】 */
-return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog().map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
+return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog(false,isQ?'questions':'articles').map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
 }
 const renderForumBase=render;render=function(){renderForumBase();if(page==='articles')content.innerHTML=forumPage()};
-function tagEditorHtml(tags){
+function tagEditorHtml(tags,scope='articles'){
 /* ▼【文案：标签输入栏】 */
-return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
+return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN,scope).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
 }
-function attachTagEditor(tags){
+function attachTagEditor(tags,scope='articles'){
 let form=document.querySelector('#dialogBody form');if(!form)return;
-let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags));
+let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags,scope));
 /* ▼【文案：标签输入栏】 */
 let sel=form.querySelector('select[name="category"]');if(sel&&sel.closest('label')?.firstChild)sel.closest('label').firstChild.textContent='内容用途';
 }
 const editPostTags=editPost;editPost=function(id){editPostTags(id);attachTagEditor(recordTags(data.posts.find(p=>p.id===id)))};
-const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([])};
-const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x))};
+const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([],'questions')};
+const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x),'questions')};
 const reviewTags=reviewItem;reviewItem=function(id,approve){
 let x=queue().find(a=>a.id===id);reviewTags(id,approve);
 if(approve&&x?.kind==='question'&&x.tags!==undefined&&!queue().some(a=>a.id===id)){let q=data.questions.find(q=>q.id===(x.targetId||x.id));if(q){q.tags=parseTags(x.tags);save();render()}}
@@ -496,7 +506,7 @@ else if(d.tagAdd!==undefined){e.stopImmediatePropagation();let input=b.closest('
 document.addEventListener('input',e=>{let el=e.target;if(el.name==='tags'&&el.closest('.tagEditor')){let tags=parseTags(el.value);el.closest('.tagEditor').querySelectorAll('[data-tag-add]').forEach(b=>b.classList.toggle('selected',tags.includes(b.dataset.tagAdd)))}});
 document.addEventListener('change',e=>{if(e.target.id==='feedSort'){feedSort=e.target.value;render()}});
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog().some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
+document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
 
 
 /* ▼【文案：文章与刊物页】 */
@@ -940,7 +950,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-tag-create]')){stop(e);const t=parseTags(v.tag)[0];if(!t){toast('请输入有效标签');return}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-      if(tagCatalog(true).some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
+      if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
     else if(f.matches('[data-topic-create],[data-topic-rename]')){stop(e);const rename=f.hasAttribute('data-topic-rename'),old=rename?d.topicRename:'',n=validTopic(v.name,old);if(!n)return;
       if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n,v.role||'article');
 /* ▼【文案：其他界面文字】 */
