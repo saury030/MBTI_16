@@ -657,8 +657,14 @@ render();
 <script>
 (function(){
 const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
+let ADMIN_DISPLAY_OVERRIDE=null;
+function adminNameFromRole(){
+  const n=ROLE.nickname??ROLE.nick??ROLE.admin_nickname;
+  return typeof n==='string'?n:'';
+}
+function adminDisplayName(){return ADMIN_DISPLAY_OVERRIDE!==null?ADMIN_DISPLAY_OVERRIDE:adminNameFromRole()}
 /* ▼⚠【勿改】管理员称号「档案员」｜「（档案员）」是自动加在管理员昵称后面的标记。数据库有规则禁止一般用户昵称含「档案员」「管理员」，若要换这个词，请连同数据库规则一起改（告诉我即可）。 */
-const dispName=()=>ROLE.role==='admin'?(ROLE.nickname?ROLE.nickname+'（档案员）':'档案员'):nickname;
+const dispName=()=>ROLE.role==='admin'?(adminDisplayName()?adminDisplayName()+'（档案员）':'档案员'):nickname;
 const U={},N=new Map();let seq=1000000;
 const num=u=>{if(!N.has(u)){N.set(u,++seq);U[seq]=u}return N.get(u)};
 const day=t=>(t||'').slice(0,10),ART={notice:0,character:1,story:2,publication:3,discussion:1,article:3};
@@ -695,7 +701,7 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜读者"></label><button class="primary">储存</button></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary">储存</button></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
 const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
 const baseRender=render;render=function(){
@@ -758,7 +764,10 @@ const basePortrait=portrait;portrait=function(t){if(!types.length)return '';if(!
 let sched=false;new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;hydrate(document.body);decorate(document.body);restrictCats(document.body)})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const i=e.target;if(i.classList?.contains('contentImg'))i.classList.toggle('big')});
 async function load(){
-  ROLE=await API.role();IS_ADMIN=ROLE.role==='admin';
+  ROLE=await API.role();
+  if(ROLE.role!=='admin')ADMIN_DISPLAY_OVERRIDE=null;
+  else if(ADMIN_DISPLAY_OVERRIDE!==null&&adminNameFromRole()===ADMIN_DISPLAY_OVERRIDE)ADMIN_DISPLAY_OVERRIDE=null;
+  IS_ADMIN=ROLE.role==='admin';
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
@@ -779,7 +788,7 @@ async function load(){
   const isA=ROLE.role==='admin',an=document.querySelector('#adminNav').closest('nav');
   an.style.display=isA?'':'none';an.previousElementSibling.style.display=isA?'':'none';
 /* ▼【文案：其他界面文字】 */
-  document.querySelector('#profile').textContent=isA?(ROLE.nickname||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
+  document.querySelector('#profile').textContent=isA?(adminDisplayName()||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
 }
 async function refresh(msg){await load();render();if(msg)toast(msg)}
 document.querySelector('#profile').onclick=()=>{
@@ -825,7 +834,13 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
 /* ▼【文案：其他界面文字】 */
-    if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('昵称已更新')}
+    if(f.matches('[data-admin-nick]')){stop(e);
+      const submitted=(v.nick||'').trim();
+      await API.setAdminNickname(submitted);
+      ADMIN_DISPLAY_OVERRIDE=submitted;
+      await refresh();
+      toast(ADMIN_DISPLAY_OVERRIDE===null?'昵称已更新':'昵称已暂时显示，资料库尚未返回新名称；重新载入后可能恢复默认。')
+    }
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
