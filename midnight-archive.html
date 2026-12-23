@@ -20,7 +20,7 @@
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
   ‧ ⚪旧示范资料（网站已不显示这些，可忽略）：10
-  ‧ 提示讯息与弹窗（操作后出现的讯息）：48
+  ‧ 提示讯息与弹窗（操作后出现的讯息）：49
   ‧ 文章卡片：2
   ‧ 文章筛选标签：2
   ‧ 文章列表：1
@@ -30,7 +30,7 @@
   ‧ 留言与回答表单：3
   ‧ 文章内页：1
   ‧ 人物称号（每种人格的称号，新增人物时下拉选单也会显示）：1
-  ‧ 人物图鉴页：5
+  ‧ 人物图鉴页：4
   ‧ 问答内页：1
   ‧ 后台・编辑面板总览：3
   ‧ 后台・文章编辑视窗：2
@@ -57,6 +57,7 @@
   ‧ 提示・需要登录：1
   ‧ 人物资料预设值：1
   ‧ 后台・今日验证码与我的昵称：4
+  ‧ 后台・图片管理：2
   ‧ ⚠【勿改】资料用字串：15
 ══════════════════════════════════════════════════════
 -->
@@ -352,11 +353,9 @@ function storyLinks(){return data.storyClues||{'3':[1,2,3]}}
 function chapterFiles(id){let ids=storyLinks()[String(id)]||[];return archiveFiles().filter(f=>ids.includes(f.id)).sort((a,b)=>Number(a.number)-Number(b.number))}
 function unifiedHeader(en,title,desc){return '<header class="unifiedHeader"><div class="eyebrow">'+en+'</div><h1>'+title+'</h1><p>'+desc+'</p></header>'}
 /* ▼【文案：人物图鉴页】 */
-function characterIntroHtml(){if(!types.includes(graphFocus))graphFocus=types[0];let c=characterRecord(graphFocus);return '<div class="portrait">'+portrait(graphFocus)+'</div><div><div class="eyebrow">CHARACTER PROFILE</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2><p>'+esc(c.bio?c.bio.slice(0,150)+(c.bio.length>150?'…':''):'选取头像查看人物介绍与直接关系。')+'</p></div>'}
-/* ▼【文案：人物图鉴页】 */
-function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+'<section class="characterIntro" id="characterIntro">'+characterIntroHtml()+'</section>'+graph.slice(graph.indexOf('<div class="graphStage"'))}
+function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+graph.slice(graph.indexOf('<div class="graphStage"'))}
 /* ▼【文案：人物关系图】 */
-const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let intro=document.querySelector('#characterIntro');if(intro&&intro.isConnected)intro.innerHTML=characterIntroHtml();let details=document.querySelector('#graphDetails'),c=characterRecord(graphFocus);if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
+const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let details=document.querySelector('#graphDetails'),c=characterRecord(graphFocus);if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
 function storyWorkspace(){
 let posts=storyPosts();if(!posts.some(p=>p.id===storySelected)){storySelected=posts[0]?.id||null;clueSelected=null}
 let p=posts.find(p=>p.id===storySelected),linked=p?chapterFiles(p.id):[],files=(clueMode==='all'?archiveFiles():linked).slice().sort((a,b)=>Number(a.number)-Number(b.number));
@@ -380,7 +379,7 @@ let b=e.target.closest('button');if(!b)return;let d=b.dataset;
 if(d.storySelect){e.stopImmediatePropagation();storySelected=Number(d.storySelect);clueSelected=null;clueMode='linked';render();document.querySelector('[data-story-select="'+storySelected+'"]')?.focus({preventScroll:true})}
 else if(d.clueSelect){e.stopImmediatePropagation();clueSelected=Number(d.clueSelect);render();document.querySelector('[data-clue-select="'+clueSelected+'"]')?.focus({preventScroll:true})}
 else if(d.clueMode){e.stopImmediatePropagation();clueMode=d.clueMode;clueSelected=null;render();document.querySelector('[data-clue-mode="'+clueMode+'"]')?.focus({preventScroll:true})}
-else if(d.post){let p=data.posts.find(p=>p.id===Number(d.post));if(isCharacterStory(p)){e.stopImmediatePropagation();navigate('characterStory',p.id)}else if(postRole(p)==='story'){e.stopImmediatePropagation();storySelected=p.id;clueSelected=null;clueMode='linked';navigate('story')}}
+else if(d.post){let p=data.posts.find(p=>p.id===Number(d.post));if(postRole(p)==='story'){e.stopImmediatePropagation();storySelected=p.id;clueSelected=null;clueMode='linked';navigate('story')}}
 },true);
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-story-links]'))return;e.preventDefault();e.stopImmediatePropagation();let fd=new FormData(f);data.storyClues={...storyLinks(),[f.dataset.storyLinks]:fd.getAll('file').map(Number)};save();toast('线索对照已储存')},true);
@@ -436,23 +435,10 @@ let defaults={'公告':['公告','学院生活'],'人物笔记':['人物笔记']
 /* ▼⚠【勿改】资料用字串｜这里的中文是「资料用的名称」，要和数据库里已存的内容一致；乱改会让分类或筛选失效。要改请先告诉我，或连同数据库一起改。 */
 return defaults[x.category]||(Array.isArray(x.answers)?['讨论']:[]);
 }
-function isCharacterStory(p){return !!p&&!p.kindOfSubmission&&postRole(p)==='character'}
-function tagCatalog(all=false,scope='articles'){
-const questionTags=data.questions.flatMap(recordTags);
-const characterTags=data.posts.filter(isCharacterStory).flatMap(recordTags);
-if(scope==='questions')return parseTagsWide(questionTags);
-if(scope==='characters')return parseTagsWide(characterTags);
-const posts=scope==='all'?data.posts:data.posts.filter(p=>!isCharacterStory(p)&&(all||postRole(p)!=='story'));
-const postTags=posts.flatMap(recordTags);
-const named=Array.isArray(data.tagNames)?data.tagNames:[];
-if(scope==='all')return parseTagsWide([...named,...postTags,...questionTags]);
-const otherKeys=new Set([...questionTags,...characterTags].map(t=>t.toLowerCase()));
-const postKeys=new Set(postTags.map(t=>t.toLowerCase()));
-const articleNames=named.filter(n=>{
-  const key=parseTags([n])[0]?.toLowerCase();
-  return key&&(!otherKeys.has(key)||postKeys.has(key));
-});
-return parseTagsWide([...articleNames,...postTags]);
+function tagCatalog(all){
+let posts=all?data.posts:data.posts.filter(p=>postRole(p)!=='story');
+let list=[...(Array.isArray(data.tagNames)?data.tagNames:[]),...posts.flatMap(recordTags),...data.questions.flatMap(recordTags)];
+return parseTagsWide(list);
 }
 function parseTagsWide(list){let out=[];list.forEach(v=>{let t=parseTags([v])[0];if(t&&!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)});return out.sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
 let feedTag='',feedView='all',feedSort='recent';
@@ -471,26 +457,26 @@ let scope=isQuestion?'questions':'articles',action=isQuestion?'data-question':'d
 return '<article class="forumEntry"><div class="eyebrow">'+(isQuestion?'QUESTION':postRole(x)==='publication'?'SCHOOL PUBLICATION':'ARTICLE')+'</div><h2><button '+action+'="'+x.id+'">'+esc(x.title)+'</button></h2><p>'+esc(x.summary||x.content.slice(0,110))+'</p>'+tagPills(recordTags(x),true,scope)+'<div class="forumMeta"><span>'+esc(x.author||'学院编辑')+'</span><span>'+esc(x.date)+'</span><span>◌ '+count+(isQuestion?' 回答':' 留言')+'</span></div></article>';
 }
 function forumPage(){
-let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>!isCharacterStory(p)&&postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
+let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
 if(feedCategoryChosen)list=list.filter(x=>topicOf(x)===feedCategory);if(feedTag)list=list.filter(x=>recordTags(x).some(t=>t.toLowerCase()===feedTag.toLowerCase()));
 list.sort((a,b)=>{let count=x=>isQ?x.answers.length:data.comments.filter(c=>c.postId===x.id).length;return feedSort==='discussion'?count(b)-count(a)||String(b.date).localeCompare(String(a.date)):String(b.date).localeCompare(String(a.date))});
 /* ▼【文案：文章与刊物页】 */
-return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog(false,isQ?'questions':'articles').map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
+return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog().map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
 }
 const renderForumBase=render;render=function(){renderForumBase();if(page==='articles')content.innerHTML=forumPage()};
-function tagEditorHtml(tags,scope='articles'){
+function tagEditorHtml(tags){
 /* ▼【文案：标签输入栏】 */
-return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN,scope).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
+return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
 }
-function attachTagEditor(tags,scope='articles'){
+function attachTagEditor(tags){
 let form=document.querySelector('#dialogBody form');if(!form)return;
-let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags,scope));
+let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags));
 /* ▼【文案：标签输入栏】 */
 let sel=form.querySelector('select[name="category"]');if(sel&&sel.closest('label')?.firstChild)sel.closest('label').firstChild.textContent='内容用途';
 }
-const editPostTags=editPost;editPost=function(id){editPostTags(id);const p=data.posts.find(p=>p.id===id);attachTagEditor(recordTags(p),isCharacterStory(p)?'characters':'articles')};
-const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([],'questions')};
-const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x),'questions')};
+const editPostTags=editPost;editPost=function(id){editPostTags(id);attachTagEditor(recordTags(data.posts.find(p=>p.id===id)))};
+const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([])};
+const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x))};
 const reviewTags=reviewItem;reviewItem=function(id,approve){
 let x=queue().find(a=>a.id===id);reviewTags(id,approve);
 if(approve&&x?.kind==='question'&&x.tags!==undefined&&!queue().some(a=>a.id===id)){let q=data.questions.find(q=>q.id===(x.targetId||x.id));if(q){q.tags=parseTags(x.tags);save();render()}}
@@ -509,7 +495,7 @@ else if(d.tagAdd!==undefined){e.stopImmediatePropagation();let input=b.closest('
 document.addEventListener('input',e=>{let el=e.target;if(el.name==='tags'&&el.closest('.tagEditor')){let tags=parseTags(el.value);el.closest('.tagEditor').querySelectorAll('[data-tag-add]').forEach(b=>b.classList.toggle('selected',tags.includes(b.dataset.tagAdd)))}});
 document.addEventListener('change',e=>{if(e.target.id==='feedSort'){feedSort=e.target.value;render()}});
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
+document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog().some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
 
 
 /* ▼【文案：文章与刊物页】 */
@@ -578,9 +564,9 @@ if(target){target.topicCategory=x.topicCategory;save();render()}
 };
 /* ▼【文案：后台・分类管理】 */
 /* ▼【文案：后台・分类管理】 */
-const roleNames={article:'一般文章',notice:'公告',character:'人物研究（人物故事页）',story:'剧情章节（显示在主线页）',publication:'校内刊物',discussion:'问答讨论'};
+const roleNames={article:'一般文章',notice:'公告',character:'人物研究',story:'剧情章节（显示在主线页）',publication:'校内刊物',discussion:'问答讨论'};
 function roleOptions(cur){return Object.entries(roleNames).map(([k,v])=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+v+'</option>').join('')}
-function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><label class="field">分类类型<select name="role">'+roleOptions('article')+'</select></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。「人物研究」类型的文章会显示在人物故事页。改名会同步更新已使用的项目。类型为「剧情章节」的分类，其文章会显示在「主线与档案」页（依分类分组，可用来区分主线与支线），不会出现在「文章与刊物」。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><select class="roleSelect" data-topic-role="'+esc(t)+'" aria-label="'+esc(t)+' 的类型">'+roleOptions(categoryRole(t))+'</select><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
+function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><label class="field">分类类型<select name="role">'+roleOptions('article')+'</select></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。改名会同步更新已使用的项目。类型为「剧情章节」的分类，其文章会显示在「主线与档案」页（依分类分组，可用来区分主线与支线），不会出现在「文章与刊物」。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><select class="roleSelect" data-topic-role="'+esc(t)+'" aria-label="'+esc(t)+' 的类型">'+roleOptions(categoryRole(t))+'</select><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
 const adminTopicBase=admin;admin=function(){return adminTopicBase()+topicManager()};
 /* ▼【文案：文章与刊物页】 */
 const forumTopicBase=forumPage;forumPage=function(){let h=forumTopicBase();return h.replace('<div class="feedTools">','<div class="categoryTools"><label>浏览分类 <select id="feedCategory" aria-label="依分类筛选"><option value="*">全部分类</option><option value="" '+(feedCategory===''&&feedCategoryChosen?'selected':'')+'>未分类</option>'+topicList().map(t=>'<option value="'+esc(t)+'" '+(feedCategory===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label></div><div class="feedTools">').replace('<option value="*">','<option value="*" '+(!feedCategoryChosen?'selected':'')+'>')};
@@ -669,41 +655,9 @@ render();
 </script>
 <script>
 (function(){
-  function report(form,message){
-    const line=form?.querySelector('[data-admin-nick-trigger]');
-    if(line)line.textContent=message+'（'+new Date().toLocaleTimeString()+'）';
-  }
-  window.addEventListener('click',function(e){
-    const button=e.target?.closest?.('button[type="submit"]');
-    const form=button?.closest('form[data-admin-nick]');
-    if(form)report(form,'已点击储存，等待表单送出');
-  },true);
-  window.addEventListener('submit',function(e){
-    const form=e.target;
-    if(form?.matches?.('form[data-admin-nick]')){
-      e.preventDefault();
-      report(form,'昵称储存表单已触发');
-    }
-  },true);
-})();
-</script>
-<script>
-(function(){
 const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
-let ADMIN_DISPLAY_OVERRIDE=null,ADMIN_NICK_SAVING=false;
-function adminNameFromRole(role=ROLE){
-  const n=role?.nickname??role?.nick??role?.admin_nickname;
-  return typeof n==='string'?n:'';
-}
-function adminDisplayName(){return ADMIN_DISPLAY_OVERRIDE!==null?ADMIN_DISPLAY_OVERRIDE:adminNameFromRole()}
-function updateAdminNameDisplay(){
-  if(ROLE.role!=='admin')return;
-  nickname=dispName();
-  const profile=document.querySelector('#profile');
-  if(profile)profile.textContent=adminDisplayName()||'管理员';
-}
 /* ▼⚠【勿改】管理员称号「档案员」｜「（档案员）」是自动加在管理员昵称后面的标记。数据库有规则禁止一般用户昵称含「档案员」「管理员」，若要换这个词，请连同数据库规则一起改（告诉我即可）。 */
-const dispName=()=>ROLE.role==='admin'?(adminDisplayName()?adminDisplayName()+'（档案员）':'档案员'):nickname;
+const dispName=()=>ROLE.role==='admin'?(ROLE.nickname?ROLE.nickname+'（档案员）':'档案员'):nickname;
 const U={},N=new Map();let seq=1000000;
 const num=u=>{if(!N.has(u)){N.set(u,++seq);U[seq]=u}return N.get(u)};
 const day=t=>(t||'').slice(0,10),ART={notice:0,character:1,story:2,publication:3,discussion:1,article:3};
@@ -740,9 +694,9 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-trigger role="status" aria-live="polite">等待点击储存（提示 v3）</p><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜读者"></label><button class="primary">储存</button></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
-const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
+const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())+imageSection()};
 const baseRender=render;render=function(){
 /* ▼【文案：其他界面文字】 */
   if(LOADING){content.innerHTML='<p class="muted">载入中…</p>';return}
@@ -773,6 +727,11 @@ async function compress(file,o={}){
   while(blob.size>900*1024&&q>.4){q-=.1;blob=await enc(type,q)}
   return blob}
 const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]||null);i.click()});
+/* ▼【文案：后台・图片管理】 */
+const IMG_BASE='https://inofbreplhycibpmmokz.supabase.co/storage/v1/object/public/images/';
+function imageSection(){return '<section class="section box"><div class="eyebrow">STORAGE</div><h2>图片管理</h2><p class="muted">找出已经没有任何内容在使用的图片（例如已删除的贴文、被退回的投稿、放弃投稿的上传）。上传不满 1 小时的图片不会列出，避免误删编辑中的内容。</p><button class="secondary" data-scan-images="1">检查未使用的图片</button><div id="imageCleaner"></div></section>'}
+/* ▼【文案：后台・图片管理】 */
+async function scanImages(){const box=document.querySelector('#imageCleaner');if(!box)return;box.innerHTML='<p class="muted">检查中…</p>';const rows=await API.unusedImages(),kb=b=>Math.max(1,Math.round(b/1024));if(!rows.length){box.innerHTML='<p class="muted">没有未使用的图片。</p>';return}box.innerHTML='<div class="adminLine"><label><input type="checkbox" id="imgAll" checked> 全选（共 '+rows.length+' 张，约 '+kb(rows.reduce((s,r)=>s+r.bytes,0))+' KB）</label><div class="actions"><button class="secondary" data-delete-images="1">删除所选图片</button></div></div>'+rows.map(r=>'<label class="adminLine" style="gap:10px"><input type="checkbox" data-img="'+esc(r.name)+'" checked><img src="'+esc(IMG_BASE+r.name)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none"><span style="flex:1;min-width:0;word-break:break-all">'+esc(r.name)+'<br><small>'+kb(r.bytes)+' KB · '+day(r.created_at)+'</small></span></label>').join('')}
 function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;[...s.options].forEach(o=>{if(o.value&&['story','notice','character'].includes(categoryRole(o.value)))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
 function decorate(root){
   const adm=ROLE.role==='admin',gst=ROLE.role==='guest';if(!adm&&!gst)return;
@@ -803,10 +762,7 @@ const basePortrait=portrait;portrait=function(t){if(!types.length)return '';if(!
 let sched=false;new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;hydrate(document.body);decorate(document.body);restrictCats(document.body)})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const i=e.target;if(i.classList?.contains('contentImg'))i.classList.toggle('big')});
 async function load(){
-  ROLE=await API.role();
-  if(ROLE.role!=='admin')ADMIN_DISPLAY_OVERRIDE=null;
-  else if(ADMIN_DISPLAY_OVERRIDE!==null&&adminNameFromRole()===ADMIN_DISPLAY_OVERRIDE)ADMIN_DISPLAY_OVERRIDE=null;
-  IS_ADMIN=ROLE.role==='admin';
+  ROLE=await API.role();IS_ADMIN=ROLE.role==='admin';
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
@@ -827,7 +783,7 @@ async function load(){
   const isA=ROLE.role==='admin',an=document.querySelector('#adminNav').closest('nav');
   an.style.display=isA?'':'none';an.previousElementSibling.style.display=isA?'':'none';
 /* ▼【文案：其他界面文字】 */
-  document.querySelector('#profile').textContent=isA?(adminDisplayName()||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
+  document.querySelector('#profile').textContent=isA?(ROLE.nickname||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
 }
 async function refresh(msg){await load();render();if(msg)toast(msg)}
 document.querySelector('#profile').onclick=()=>{
@@ -849,6 +805,9 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
     else if(d.reviewApprove||d.reviewReject){stop(e);const id=Number(d.reviewApprove||d.reviewReject),ap=!!d.reviewApprove,x=PENDING.find(p=>p.id===id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       if(x.targetId)await API.reviewEdit(U[id],ap);else await API.review(U[id],ap);await refresh(ap?'已通过审核':'已退回投稿')}
+    else if(d.scanImages){stop(e);await scanImages()}
+    /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
+    else if(d.deleteImages){stop(e);const names=[...document.querySelectorAll('#imageCleaner [data-img]:checked')].map(x=>x.dataset.img);if(!names.length){toast('请先勾选要删除的图片');return}if(!confirm('确定删除选取的 '+names.length+' 张图片？删除后无法还原。'))return;await API.deleteImages(names);await scanImages();toast('已删除 '+names.length+' 张图片')}
     else if(d.newChar){stop(e);characterEditor()}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(d.deleteChar){stop(e);const t=d.deleteChar;if(!confirm('删除人物「'+cname(t)+'」？它的背景、头像与所有关系线也会一起移除。'))return;await API.deleteCharacter(t);await refresh('人物已删除')}
@@ -869,49 +828,11 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
-  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-admin-nick],[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
+  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
 /* ▼【文案：其他界面文字】 */
-    if(f.matches('[data-admin-nick]')){stop(e);
-      if(ADMIN_NICK_SAVING)return;
-      const submitted=(v.nick||'').trim(),previous=ADMIN_DISPLAY_OVERRIDE;
-      const button=f.querySelector('button[type="submit"]'),status=f.querySelector('[data-admin-nick-status]');
-      const message=t=>{if(status)status.textContent=t};
-      ADMIN_NICK_SAVING=true;
-      if(button)button.disabled=true;
-      ADMIN_DISPLAY_OVERRIDE=submitted;
-      updateAdminNameDisplay();
-      message('昵称已显示，正在储存…');
-      try{
-        try{await API.setAdminNickname(submitted)}
-        catch(err){
-          ADMIN_DISPLAY_OVERRIDE=previous;
-          updateAdminNameDisplay();
-          message('储存失败，已恢复原本的显示名称。');
-          throw err;
-        }
-        try{
-          const role=await API.role();
-          if(role?.role==='admin'&&adminNameFromRole(role)===submitted&&
-             [role.nickname,role.nick,role.admin_nickname].some(n=>typeof n==='string')){
-            ROLE.nickname=submitted;
-            ADMIN_DISPLAY_OVERRIDE=null;
-            message('昵称已储存。');
-            toast('昵称已更新');
-          }else{
-            message('昵称已显示，资料库尚未确认储存。重新载入后可能恢复原名。');
-            toast('资料库尚未确认昵称储存结果');
-          }
-        }catch(err){
-          message('昵称已显示，暂时无法确认储存结果。重新载入后可能恢复原名。');
-          toast('暂时无法确认昵称储存结果');
-        }
-      }finally{
-        ADMIN_NICK_SAVING=false;
-        if(button)button.disabled=false;
-      }
-    }
+    if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('昵称已更新')}
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
@@ -953,7 +874,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-tag-create]')){stop(e);const t=parseTags(v.tag)[0];if(!t){toast('请输入有效标签');return}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-      if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
+      if(tagCatalog(true).some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
     else if(f.matches('[data-topic-create],[data-topic-rename]')){stop(e);const rename=f.hasAttribute('data-topic-rename'),old=rename?d.topicRename:'',n=validTopic(v.name,old);if(!n)return;
       if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n,v.role||'article');
 /* ▼【文案：其他界面文字】 */
@@ -962,175 +883,11 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   }catch(err){toast(err.message||'操作失败')}});
 
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-on('change',async e=>{const s=e.target;if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
+on('change',async e=>{const s=e.target;if(s.id==='imgAll'){document.querySelectorAll('#imageCleaner [data-img]').forEach(x=>{x.checked=s.checked});return}if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LOADING&&!dialog.open&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))refresh().catch(()=>{})});
 render();
 /* ▼【文案：其他界面文字】 */
 load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.innerHTML='<div class="empty">无法连线到数据库，请稍后再试。<br><small>'+esc(err.message)+'</small></div>'});
 })();
 </script>
-<style>
-.csHero{border:1px solid #59476b;border-radius:15px;padding:clamp(18px,3vw,32px);margin-bottom:18px;background:radial-gradient(ellipse at 90% 0%,#493354,#251d30 70%)}
-.csHero h1,.csReader h1{font:600 clamp(29px,4vw,43px)/1.3 var(--serif);margin:5px 0 8px;color:var(--text)}
-.csHero p{color:var(--muted);margin:0 0 12px}
-.csTools,.csTags,.csMeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.csTags{margin:10px 0 17px}
-.csGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:15px}
-.csCard{display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;overflow:hidden;border:1px solid #584660;border-radius:12px;background:linear-gradient(135deg,#302538,#201c2b);color:var(--text)}
-.csCard:hover,.csCard:focus-visible{border-color:var(--gold)}
-.csCover{display:block;height:125px;overflow:hidden;background:#302439}
-.csCover svg{width:100%;height:100%;display:block;object-fit:cover}
-.csCardBody{display:block;padding:14px 16px 16px}
-.csCardBody strong{display:block;font:600 21px/1.4 var(--serif);margin:4px 0 6px;color:var(--text)}
-.csSummary{display:block;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.csMeta{font-size:12px;color:var(--muted);margin:7px 0}
-.csReader{max-width:850px;margin:0 auto}
-.csPaper{border:1px solid #59495b;border-radius:14px;padding:clamp(17px,3vw,30px);margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff02 0px,#ffffff02 1px,transparent 1px,transparent 5px),linear-gradient(125deg,#2c2332,#211c29)}
-.csPaper .articleBody{border-top:1px solid #504050;padding-top:17px}
-.csReader .storyComments{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
-.csReader summary{cursor:pointer;color:var(--gold)}
-.csEmpty{border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
-@media(max-width:600px){.csCover{height:105px}.csCardBody{padding:12px}.csHero{padding:17px}}
-</style>
-<script>
-(function(){
-  pageNames.characterStories='人物故事';
-  pageNames.characterStory='人物故事';
-  let storyTag='';
-  const navAnchor=document.querySelector('#nav [data-page="characters"]');
-  navAnchor?.insertAdjacentHTML('afterend','<button data-page="characterStories">'+icon('book')+' 人物故事</button>');
-
-  function stories(){
-    return data.posts.filter(isCharacterStory).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  }
-  function storyCard(p){
-    const tags=recordTags(p);
-    return '<button type="button" class="csCard" data-character-story-open="'+Number(p.id)+'">'+
-      '<span class="csCover">'+cover(p.kind||1)+'</span><span class="csCardBody">'+
-      '<span class="eyebrow">CHARACTER STORY</span><strong>'+esc(p.title)+'</strong>'+
-      '<span class="csSummary">'+esc(p.summary||String(p.content||'').slice(0,110))+'</span>'+
-      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+'</span>'+
-      (tags.length?'<span class="csMeta">'+tags.map(t=>'#'+esc(t)).join(' · ')+'</span>':'')+
-      '</span></button>';
-  }
-  function storyIndex(){
-    const all=stories(),tags=parseTagsWide(all.flatMap(recordTags));
-    if(storyTag&&!tags.some(t=>t.toLowerCase()===storyTag.toLowerCase()))storyTag='';
-    const shown=storyTag?all.filter(p=>recordTags(p).some(t=>t.toLowerCase()===storyTag.toLowerCase())):all;
-    return '<section class="csHero"><div class="eyebrow">CHARACTER STORIES</div><h1>人物故事</h1>'+
-      '<p>阅读角色的独立篇章，循着人物与故事标签探索。</p><div class="csTools">'+
-      (IS_ADMIN?'<button class="primary" type="button" data-character-story-new>新增人物故事</button>':'')+
-      '<button class="secondary" data-page="characters">人物图鉴</button></div></section>'+
-      '<div class="sectionHead"><h2>故事篇章</h2><span class="muted">'+shown.length+' 篇</span></div>'+
-      (tags.length?'<div class="csTags"><button class="chip '+(!storyTag?'active':'')+'" data-character-story-tag="">全部</button>'+
-        tags.map(t=>'<button class="hashPill '+(storyTag===t?'selected':'')+'" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>':'')+
-      (shown.length?'<div class="csGrid">'+shown.map(storyCard).join('')+'</div>':
-        '<div class="csEmpty">'+(storyTag?'没有符合此标签的故事。':'还没有人物故事。')+'</div>');
-  }
-  function storyReader(){
-    const p=stories().find(x=>x.id===selected);
-    if(!p)return '<div class="csEmpty">找不到这篇人物故事。 <button class="linkbtn" data-page="characterStories">返回故事列表</button></div>';
-    const comments=data.comments.filter(c=>c.postId===p.id);
-    return '<div class="csReader"><button class="linkbtn" data-page="characterStories">← 返回人物故事</button>'+
-      '<article class="csPaper"><div class="eyebrow">CHARACTER STORY · '+esc(String(p.date||'').slice(0,10))+'</div>'+
-      '<h1>'+esc(p.title)+'</h1><div class="csTags">'+recordTags(p).map(t=>
-        '<button class="hashPill" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>'+
-      (IS_ADMIN?'<div class="csTools"><button class="secondary" data-character-story-edit="'+Number(p.id)+'">编辑故事</button></div>':'')+
-      '<div class="articleBody">'+esc(p.content)+'</div>'+
-      '<details class="storyComments"><summary>读者留言 · '+comments.length+'</summary>'+
-      commentList(comments)+commentForm('comment',p.id)+'</details></article></div>';
-  }
-  async function openEditor(id){
-    if(!IS_ADMIN)return;
-    try{
-      let p=id?data.posts.find(x=>x.id===id&&isCharacterStory(x)):null;
-      if(id&&!p){toast('找不到这篇人物故事');return}
-      let category=p?.category||defaultCategory('character');
-      if(!category){
-        const name='人物故事';
-        if(topicList().includes(name)){toast('请先在分类管理中将「人物故事」设为人物研究类型。');return}
-        await window.MBTI.saveTopic(name,'character');
-        data.topicCategories.push(name);
-        data.categoryRoles={...data.categoryRoles,[name]:'character'};
-        category=name;
-      }
-      editPost(id);
-      const form=document.querySelector('#dialogBody form[data-form="post"]');
-      const select=form?.querySelector('select[name="category"]');
-      if(select){
-        Array.from(select.options).forEach(o=>{if(categoryRole(o.value)!=='character')o.remove()});
-        select.value=category;
-      }
-      if(!id){
-        const tagEditor=form?.querySelector('.tagEditor');
-        if(tagEditor)tagEditor.outerHTML=tagEditorHtml([],'characters');
-      }
-    }catch(err){toast(err.message||'无法开启故事编辑器')}
-  }
-  const previousAdmin=admin;
-  admin=function(){
-    return previousAdmin().replace('<h1 class="pageTitle">编辑面板</h1>',
-      '<h1 class="pageTitle">编辑面板</h1><div class="csTools" style="margin-bottom:14px">'+
-      '<button class="primary" type="button" data-character-story-new>新增人物故事</button>'+
-      '<button class="secondary" data-page="characterStories">查看人物故事</button></div>');
-  };
-  const previousRender=render;
-  render=function(){
-    if(page!=='characterStories'&&page!=='characterStory'){
-      previousRender();
-      if(page==='characters'){
-        const header=content.querySelector('.unifiedHeader');
-        header?.insertAdjacentHTML('afterend','<div class="csTools" style="margin-bottom:12px"><button class="secondary" data-page="characterStories">浏览人物故事 →</button></div>');
-      }
-      return;
-    }
-    document.querySelector('#crumb').textContent='／ 人物故事';
-    document.querySelectorAll('[data-page]').forEach(b=>{
-      b.classList.toggle('active',b.dataset.page==='characterStories');
-      if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.page==='characterStories'?'page':'false');
-    });
-    content.innerHTML=page==='characterStories'?storyIndex():storyReader();
-  };
-  function routeFromHash(){
-    if(location.hash==='#character-stories')return {page:'characterStories',id:null};
-    const m=/^#character-story\/(\d+)$/.exec(location.hash);
-    return m?{page:'characterStory',id:Number(m[1])}:null;
-  }
-  const previousNavigate=navigate;
-  navigate=function(p,id=null){
-    const hash=p==='characterStories'?'#character-stories':p==='characterStory'?'#character-story/'+Number(id):'';
-    if(hash){
-      if(!routeFromHash())history.replaceState({...history.state,mbtiReturnPage:page,mbtiReturnId:selected},'',location.href);
-      if(location.hash!==hash)history.pushState({mbtiCharacterStory:true},'',hash);
-    }else if(routeFromHash()){
-      history.replaceState(null,'',location.pathname+location.search);
-    }
-    return previousNavigate(p,id);
-  };
-  function restoreRoute(){
-    const route=routeFromHash();
-    if(route){
-      if(page!==route.page||selected!==route.id)previousNavigate(route.page,route.id);
-    }else if(page==='characterStories'||page==='characterStory'){
-      const p=history.state?.mbtiReturnPage;
-      previousNavigate(p&&p!=='characterStories'&&p!=='characterStory'?p:'characters',history.state?.mbtiReturnId??null);
-    }
-  }
-  window.addEventListener('popstate',restoreRoute);
-  window.addEventListener('hashchange',restoreRoute);
-  window.addEventListener('click',e=>{
-    const b=e.target.closest?.('button');if(!b)return;
-    const d=b.dataset;
-    if(d.characterStoryNew!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor()}
-    else if(d.characterStoryEdit!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor(Number(d.characterStoryEdit))}
-    else if(d.characterStoryOpen!==undefined){e.preventDefault();e.stopImmediatePropagation();navigate('characterStory',Number(d.characterStoryOpen))}
-    else if(d.characterStoryTag!==undefined){
-      e.preventDefault();e.stopImmediatePropagation();storyTag=d.characterStoryTag;
-      if(page==='characterStories')render();else navigate('characterStories');
-    }
-  },true);
-  if(routeFromHash())restoreRoute();
-})();
-</script>
-
 </body></html>

@@ -150,6 +150,13 @@ window.MBTI = {
     }
     return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
   },
+  async unusedImages() { return ok(await sb.rpc('unused_images')); },                                  // 没有任何内容在用的图片（仅管理员）
+  async deleteImages(names) {
+    const { data, error } = await sb.storage.from('images').remove(names);
+    if (error) throw new Error(error.message);
+    // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
+    if ((data || []).length < names.length) throw new Error('部分图片没有删除成功，请重新检查');
+  },
   async adminAdd(kind, v) {                                            // 管理员的留言、问题、回答不用审核
     return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '',
       // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
