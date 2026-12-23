@@ -656,6 +656,26 @@ render();
 </script>
 <script>
 (function(){
+  function report(form,message){
+    const line=form?.querySelector('[data-admin-nick-trigger]');
+    if(line)line.textContent=message+'（'+new Date().toLocaleTimeString()+'）';
+  }
+  window.addEventListener('click',function(e){
+    const button=e.target?.closest?.('button[type="submit"]');
+    const form=button?.closest('form[data-admin-nick]');
+    if(form)report(form,'已点击储存，等待表单送出');
+  },true);
+  window.addEventListener('submit',function(e){
+    const form=e.target;
+    if(form?.matches?.('form[data-admin-nick]')){
+      e.preventDefault();
+      report(form,'昵称储存表单已触发');
+    }
+  },true);
+})();
+</script>
+<script>
+(function(){
 const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
 let ADMIN_DISPLAY_OVERRIDE=null,ADMIN_NICK_SAVING=false;
 function adminNameFromRole(role=ROLE){
@@ -707,7 +727,7 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-trigger role="status" aria-live="polite">等待点击储存（提示 v3）</p><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
 const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
 const baseRender=render;render=function(){
