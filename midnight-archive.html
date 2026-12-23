@@ -20,7 +20,7 @@
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
   ‧ ⚪旧示范资料（网站已不显示这些，可忽略）：10
-  ‧ 提示讯息与弹窗（操作后出现的讯息）：46
+  ‧ 提示讯息与弹窗（操作后出现的讯息）：47
   ‧ 文章卡片：2
   ‧ 文章筛选标签：2
   ‧ 文章列表：1
@@ -53,7 +53,7 @@
   ‧ 刊物投稿表单：3
   ‧ 分类下拉选单：1
   ‧ 分类栏位：2
-  ‧ 后台・分类管理：1
+  ‧ 后台・分类管理：2
   ‧ 提示・需要登录：1
   ‧ 人物资料预设值：1
   ‧ 后台・今日验证码与我的昵称：4
@@ -346,7 +346,8 @@ data.archiveFiles=list;save();dialog.close();render();toast('档案已储存');
 
 
 let storySelected=null,clueSelected=null,clueMode='linked';
-function storyPosts(){return data.posts.filter(p=>postRole(p)==='story')}
+function storyPosts(){return data.posts.filter(p=>postRole(p)==='story').sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
+function storyGroups(posts){let names=[...new Set(posts.map(p=>p.category||''))].sort((a,b)=>{let ia=topicList().indexOf(a),ib=topicList().indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});return names.map(n=>'<div class="chapterGroup">'+(names.length>1?'<div class="eyebrow" style="margin-top:10px">'+esc(n||'未分类')+'</div>':'')+'<div class="chapterNav">'+posts.filter(p=>(p.category||'')===n).map((x,i)=>'<button class="chapterTab '+(x.id===storySelected?'active':'')+'" data-story-select="'+x.id+'" aria-pressed="'+(x.id===storySelected)+'">'+String(i+1).padStart(2,'0')+' · '+esc(x.title)+'</button>').join('')+'</div></div>').join('')}
 function storyLinks(){return data.storyClues||{'3':[1,2,3]}}
 function chapterFiles(id){let ids=storyLinks()[String(id)]||[];return archiveFiles().filter(f=>ids.includes(f.id)).sort((a,b)=>Number(a.number)-Number(b.number))}
 function unifiedHeader(en,title,desc){return '<header class="unifiedHeader"><div class="eyebrow">'+en+'</div><h1>'+title+'</h1><p>'+desc+'</p></header>'}
@@ -363,7 +364,7 @@ if(!files.some(f=>f.id===clueSelected))clueSelected=files[0]?.id||null;let clue=
 /* ▼【文案：主线与档案页】 */
 let reader=p?'<article class="storyPaper"><div class="eyebrow">STORY CHAPTER · '+esc(p.date)+'</div><h2>'+esc(p.title)+'</h2><div class="articleBody">'+esc(p.content)+'</div><details class="storyComments"><summary>章节留言 · '+data.comments.filter(c=>c.postId===p.id).length+'</summary>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</details></article>':'<div class="empty">尚无主线章节。</div>';
 /* ▼【文案：主线与档案页】 */
-return unifiedHeader('STORY & CLUES','主线与档案','阅读主线任务时，随时对照编号档案与事件线索。')+'<div class="storyWorkspace"><section class="storyReader"><div class="eyebrow">STORY CHAPTERS</div><h2 style="margin:3px 0">主线任务</h2><div class="chapterNav">'+posts.map((x,i)=>'<button class="chapterTab '+(x.id===storySelected?'active':'')+'" data-story-select="'+x.id+'" aria-pressed="'+(x.id===storySelected)+'">'+String(i+1).padStart(2,'0')+' · '+esc(x.title)+'</button>').join('')+'</div>'+reader+'</section><aside class="cluePanel"><div class="eyebrow">ARCHIVE CLUES</div><h2>档案对照</h2><div class="clueModes"><button class="chip '+(clueMode==='linked'?'active':'')+'" data-clue-mode="linked">相关线索</button><button class="chip '+(clueMode==='all'?'active':'')+'" data-clue-mode="all">全部档案</button></div><div class="archiveCount">'+files.length+' 份档案</div>'+(files.length?'<div class="archiveList">'+files.map(f=>'<button class="clueFile '+(f.id===clueSelected?'active':'')+'" data-clue-select="'+f.id+'" aria-pressed="'+(f.id===clueSelected)+'"><span class="fileNumber">'+esc(f.number)+'</span><span><b>'+esc(f.title)+'</b><small>'+esc(f.category)+'</small></span></button>').join('')+'</div>':'<p class="muted">此章节尚未连结档案。可切换至全部档案查看。</p>')+(clue?'<div class="clueContents"><h3>No. '+esc(clue.number)+' · '+esc(clue.title)+'</h3>'+esc(clue.content)+'</div>':'')+'</aside></div>';
+return unifiedHeader('STORY & CLUES','主线与档案','阅读主线任务时，随时对照编号档案与事件线索。')+'<div class="storyWorkspace"><section class="storyReader"><div class="eyebrow">STORY CHAPTERS</div><h2 style="margin:3px 0">剧情章节</h2>'+storyGroups(posts)+reader+'</section><aside class="cluePanel"><div class="eyebrow">ARCHIVE CLUES</div><h2>档案对照</h2><div class="clueModes"><button class="chip '+(clueMode==='linked'?'active':'')+'" data-clue-mode="linked">相关线索</button><button class="chip '+(clueMode==='all'?'active':'')+'" data-clue-mode="all">全部档案</button></div><div class="archiveCount">'+files.length+' 份档案</div>'+(files.length?'<div class="archiveList">'+files.map(f=>'<button class="clueFile '+(f.id===clueSelected?'active':'')+'" data-clue-select="'+f.id+'" aria-pressed="'+(f.id===clueSelected)+'"><span class="fileNumber">'+esc(f.number)+'</span><span><b>'+esc(f.title)+'</b><small>'+esc(f.category)+'</small></span></button>').join('')+'</div>':'<p class="muted">此章节尚未连结档案。可切换至全部档案查看。</p>')+(clue?'<div class="clueContents"><h3>No. '+esc(clue.number)+' · '+esc(clue.title)+'</h3>'+esc(clue.content)+'</div>':'')+'</aside></div>';
 }
 /* ▼【文案：后台・主线线索对照】 */
 function storyLinkEditor(){return '<section class="section box"><div class="eyebrow">STORY CLUES</div><h2>主线线索对照</h2><p class="muted">为每个主线章节勾选可供对照的档案。</p>'+storyPosts().map(p=>'<details class="linkEditor"><summary>'+esc(p.title)+'</summary><form data-story-links="'+p.id+'">'+archiveFiles().map(f=>'<label class="linkCheck"><input type="checkbox" name="file" value="'+f.id+'" '+((storyLinks()[String(p.id)]||[]).includes(f.id)?'checked':'')+'> '+esc(f.number)+' · '+esc(f.title)+'</label>').join('')+'<button class="secondary" type="submit">储存对照</button></form></details>').join('')+'</section>'}
@@ -456,7 +457,7 @@ let scope=isQuestion?'questions':'articles',action=isQuestion?'data-question':'d
 return '<article class="forumEntry"><div class="eyebrow">'+(isQuestion?'QUESTION':postRole(x)==='publication'?'SCHOOL PUBLICATION':'ARTICLE')+'</div><h2><button '+action+'="'+x.id+'">'+esc(x.title)+'</button></h2><p>'+esc(x.summary||x.content.slice(0,110))+'</p>'+tagPills(recordTags(x),true,scope)+'<div class="forumMeta"><span>'+esc(x.author||'学院编辑')+'</span><span>'+esc(x.date)+'</span><span>◌ '+count+(isQuestion?' 回答':' 留言')+'</span></div></article>';
 }
 function forumPage(){
-let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>feedView!=='publications'||postRole(p)==='publication');
+let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
 if(feedCategoryChosen)list=list.filter(x=>topicOf(x)===feedCategory);if(feedTag)list=list.filter(x=>recordTags(x).some(t=>t.toLowerCase()===feedTag.toLowerCase()));
 list.sort((a,b)=>{let count=x=>isQ?x.answers.length:data.comments.filter(c=>c.postId===x.id).length;return feedSort==='discussion'?count(b)-count(a)||String(b.date).localeCompare(String(a.date)):String(b.date).localeCompare(String(a.date))});
 /* ▼【文案：文章与刊物页】 */
@@ -562,7 +563,10 @@ if(target){target.topicCategory=x.topicCategory;save();render()}
 }
 };
 /* ▼【文案：后台・分类管理】 */
-function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。改名会同步更新已使用的项目。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
+/* ▼【文案：后台・分类管理】 */
+const roleNames={article:'一般文章',notice:'公告',character:'人物研究',story:'剧情章节（显示在主线页）',publication:'校内刊物',discussion:'问答讨论'};
+function roleOptions(cur){return Object.entries(roleNames).map(([k,v])=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+v+'</option>').join('')}
+function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><label class="field">分类类型<select name="role">'+roleOptions('article')+'</select></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。改名会同步更新已使用的项目。类型为「剧情章节」的分类，其文章会显示在「主线与档案」页（依分类分组，可用来区分主线与支线），不会出现在「文章与刊物」。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><select class="roleSelect" data-topic-role="'+esc(t)+'" aria-label="'+esc(t)+' 的类型">'+roleOptions(categoryRole(t))+'</select><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
 const adminTopicBase=admin;admin=function(){return adminTopicBase()+topicManager()};
 /* ▼【文案：文章与刊物页】 */
 const forumTopicBase=forumPage;forumPage=function(){let h=forumTopicBase();return h.replace('<div class="feedTools">','<div class="categoryTools"><label>浏览分类 <select id="feedCategory" aria-label="依分类筛选"><option value="*">全部分类</option><option value="" '+(feedCategory===''&&feedCategoryChosen?'selected':'')+'>未分类</option>'+topicList().map(t=>'<option value="'+esc(t)+'" '+(feedCategory===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label></div><div class="feedTools">').replace('<option value="*">','<option value="*" '+(!feedCategoryChosen?'selected':'')+'>')};
@@ -862,12 +866,14 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
       if(tagCatalog().some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
     else if(f.matches('[data-topic-create],[data-topic-rename]')){stop(e);const rename=f.hasAttribute('data-topic-rename'),old=rename?d.topicRename:'',n=validTopic(v.name,old);if(!n)return;
-      if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n);
+      if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n,v.role||'article');
 /* ▼【文案：其他界面文字】 */
       await refresh(rename?'分类已更新':'分类已建立')}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
   }catch(err){toast(err.message||'操作失败')}});
 
+/* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
+on('change',async e=>{const s=e.target;if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LOADING&&!dialog.open&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))refresh().catch(()=>{})});
 render();
 /* ▼【文案：其他界面文字】 */

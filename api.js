@@ -115,10 +115,11 @@ window.MBTI = {
   async archiveFiles() { return ok(await sb.from('archive_files').select('*').order('number')); },
   async storyClues() { const m = {}; ok(await sb.from('story_clues').select('*')).forEach(r => { (m[String(r.post_id)] = m[String(r.post_id)] || []).push(r.file_id); }); return m; },
   saveTag: async n => ok(await sb.from('tag_names').insert({ name: n })),
-  async saveTopic(name) {
+  async saveTopic(name, role) {
     const r = ok(await sb.from('topic_categories').select('sort').order('sort', { ascending: false }).limit(1));
-    return ok(await sb.from('topic_categories').insert({ name, sort: (r[0]?.sort || 0) + 1 }));
+    return ok(await sb.from('topic_categories').insert({ name, role: role || 'article', sort: (r[0]?.sort || 0) + 1 }));
   },
+  setTopicRole: async (name, role) => ok(await sb.from('topic_categories').update({ role }).eq('name', name)),
   renameTopic: async (a, b) => ok(await sb.rpc('rename_topic', { p_old: a, p_new: b })),
   removeTopic: async n => ok(await sb.rpc('remove_topic', { p_name: n })),
   async saveArchive(f) {
