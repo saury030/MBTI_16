@@ -657,12 +657,18 @@ render();
 <script>
 (function(){
 const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
-let ADMIN_DISPLAY_OVERRIDE=null;
-function adminNameFromRole(){
-  const n=ROLE.nickname??ROLE.nick??ROLE.admin_nickname;
+let ADMIN_DISPLAY_OVERRIDE=null,ADMIN_NICK_SAVING=false;
+function adminNameFromRole(role=ROLE){
+  const n=role?.nickname??role?.nick??role?.admin_nickname;
   return typeof n==='string'?n:'';
 }
 function adminDisplayName(){return ADMIN_DISPLAY_OVERRIDE!==null?ADMIN_DISPLAY_OVERRIDE:adminNameFromRole()}
+function updateAdminNameDisplay(){
+  if(ROLE.role!=='admin')return;
+  nickname=dispName();
+  const profile=document.querySelector('#profile');
+  if(profile)profile.textContent=adminDisplayName()||'管理员';
+}
 /* ▼⚠【勿改】管理员称号「档案员」｜「（档案员）」是自动加在管理员昵称后面的标记。数据库有规则禁止一般用户昵称含「档案员」「管理员」，若要换这个词，请连同数据库规则一起改（告诉我即可）。 */
 const dispName=()=>ROLE.role==='admin'?(adminDisplayName()?adminDisplayName()+'（档案员）':'档案员'):nickname;
 const U={},N=new Map();let seq=1000000;
@@ -701,7 +707,7 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary">储存</button></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
 const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
 const baseRender=render;render=function(){
@@ -830,16 +836,48 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
-  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
+  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-admin-nick],[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
 /* ▼【文案：其他界面文字】 */
     if(f.matches('[data-admin-nick]')){stop(e);
-      const submitted=(v.nick||'').trim();
-      await API.setAdminNickname(submitted);
+      if(ADMIN_NICK_SAVING)return;
+      const submitted=(v.nick||'').trim(),previous=ADMIN_DISPLAY_OVERRIDE;
+      const button=f.querySelector('button[type="submit"]'),status=f.querySelector('[data-admin-nick-status]');
+      const message=t=>{if(status)status.textContent=t};
+      ADMIN_NICK_SAVING=true;
+      if(button)button.disabled=true;
       ADMIN_DISPLAY_OVERRIDE=submitted;
-      await refresh();
-      toast(ADMIN_DISPLAY_OVERRIDE===null?'昵称已更新':'昵称已暂时显示，资料库尚未返回新名称；重新载入后可能恢复默认。')
+      updateAdminNameDisplay();
+      message('昵称已显示，正在储存…');
+      try{
+        try{await API.setAdminNickname(submitted)}
+        catch(err){
+          ADMIN_DISPLAY_OVERRIDE=previous;
+          updateAdminNameDisplay();
+          message('储存失败，已恢复原本的显示名称。');
+          throw err;
+        }
+        try{
+          const role=await API.role();
+          if(role?.role==='admin'&&adminNameFromRole(role)===submitted&&
+             [role.nickname,role.nick,role.admin_nickname].some(n=>typeof n==='string')){
+            ROLE.nickname=submitted;
+            ADMIN_DISPLAY_OVERRIDE=null;
+            message('昵称已储存。');
+            toast('昵称已更新');
+          }else{
+            message('昵称已显示，资料库尚未确认储存。重新载入后可能恢复原名。');
+            toast('资料库尚未确认昵称储存结果');
+          }
+        }catch(err){
+          message('昵称已显示，暂时无法确认储存结果。重新载入后可能恢复原名。');
+          toast('暂时无法确认昵称储存结果');
+        }
+      }finally{
+        ADMIN_NICK_SAVING=false;
+        if(button)button.disabled=false;
+      }
     }
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
