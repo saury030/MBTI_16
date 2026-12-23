@@ -20,7 +20,7 @@
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
   ‧ ⚪旧示范资料（网站已不显示这些，可忽略）：10
-  ‧ 提示讯息与弹窗（操作后出现的讯息）：47
+  ‧ 提示讯息与弹窗（操作后出现的讯息）：48
   ‧ 文章卡片：2
   ‧ 文章筛选标签：2
   ‧ 文章列表：1
@@ -728,18 +728,19 @@ async function compress(file,o={}){
   return blob}
 const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]||null);i.click()});
 function decorate(root){
-  if(ROLE.role!=='admin')return;
-  root.querySelectorAll('textarea[name=content],textarea[name=bio],textarea[name=relations]').forEach(t=>{
+  const adm=ROLE.role==='admin',gst=ROLE.role==='guest';if(!adm&&!gst)return;
+  root.querySelectorAll(adm?'textarea[name=content],textarea[name=bio],textarea[name=relations]':'form[data-publication-form] textarea[name=content]').forEach(t=>{
     if(t.dataset.imgbtn)return;t.dataset.imgbtn=1;
 /* ▼【文案：其他界面文字】 */
-    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='🖼 插入图片';b.style.margin='2px 0 8px';
-    b.onclick=async()=>{const f=await pickFile();if(!f)return;b.disabled=true;
+    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=gst?'🖼 插入图片（每篇最多 5 张）':'🖼 插入图片';b.style.margin='2px 0 8px';
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-      try{toast('图片处理中…');const url=await API.uploadImage(await compress(f));const s=t.selectionStart??t.value.length;t.setRangeText('\n![图片]('+url+')\n',s,t.selectionEnd??s,'end');t.focus();toast('图片已插入')}
+    b.onclick=async()=>{if(gst&&(t.value.match(/!\[/g)||[]).length>=5){toast('一篇刊物最多放 5 张图片');return}const f=await pickFile();if(!f)return;b.disabled=true;
+/* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
+      try{toast('图片处理中…');const url=await API.uploadImage(await compress(f),gst);const s=t.selectionStart??t.value.length;t.setRangeText('\n![图片]('+url+')\n',s,t.selectionEnd??s,'end');t.focus();toast('图片已插入')}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
       catch(x){toast(x.message||'上传失败')}finally{b.disabled=false}};
     (t.closest('label')||t).after(b)});
-  root.querySelectorAll('form[data-form=character]').forEach(form=>{
+  if(adm)root.querySelectorAll('form[data-form=character]').forEach(form=>{
     if(form.dataset.avahook)return;form.dataset.avahook=1;const t=form.dataset.id,wrap=document.createElement('div');wrap.className='field';
 /* ▼【文案：其他界面文字】 */
     wrap.innerHTML='<span>头像</span><div style="display:flex;gap:12px;align-items:center"><div class="portrait" style="width:72px;height:72px;flex:none"></div><div class="actions"><button type="button" class="secondary" data-av="pick">选择图片</button><button type="button" class="secondary" data-av="clear">改回预设</button></div></div><input type="hidden" name="avatar">';

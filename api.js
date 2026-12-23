@@ -8,7 +8,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
 const ERR = { invalid_code: '验证码错误或已失效', bad_nick: '昵称需为 1–24 字', login_required: '请先登录', too_many_pending: '待审投稿过多，请稍后再试',
   // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
-  bad_content: '内容不可空白或超过 2000 字', bad_title: '标题需为 1–80 字', forbidden: '没有权限', bad_category: '分类不存在', duplicate: '名称已存在', bad_name: '名称需为 1–30 字', reserved_nick: '昵称不可包含「档案员」或「管理员」', not_found: '找不到内容' };
+  bad_content: '内容不可空白或超过 2000 字', bad_title: '标题需为 1–80 字', forbidden: '没有权限', bad_category: '分类不存在', duplicate: '名称已存在', bad_name: '名称需为 1–30 字', reserved_nick: '昵称不可包含「档案员」或「管理员」', not_found: '找不到内容',
+  images_not_allowed: '留言、提问与回答不能包含图片', bad_image: '图片只能使用自己上传的图片', too_many_images: '一篇刊物最多放 5 张图片' };
 const ok = ({ data, error }) => { if (error) throw new Error(ERR[error.message] || error.message); return data; };
 const day = t => (t || '').slice(0, 10);
 const uid = async () => (await sb.auth.getUser()).data.user?.id;
@@ -137,10 +138,16 @@ window.MBTI = {
   async saveAvatar(type, url) {
     return ok(url ? await sb.from('character_avatars').upsert({ character_id: type, url }) : await sb.from('character_avatars').delete().eq('character_id', type));
   },
-  async uploadImage(blob) {                                            // 只有管理员能上传（储存空间权限规则把关）
+  async uploadImage(blob, forPublication) {                            // 管理员：任意位置；一般用户：只能传到自己的 pub 资料夹（刊物投稿用，每天上限 8 张）
     const d = new Date(), ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + '/' + crypto.randomUUID() + '.' + ext;
-    ok(await sb.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
+    const path = forPublication ? 'pub/' + (await uid()) + '/' + crypto.randomUUID() + '.' + ext
+      : d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + '/' + crypto.randomUUID() + '.' + ext;
+    try { ok(await sb.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })); }
+    catch (e) {
+      // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
+      if (/row-level security|violates/i.test(e.message)) throw new Error('图片上传失败：今天的上传次数已达上限（每天 8 张），或登录已失效');
+      throw e;
+    }
     return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
   },
   async adminAdd(kind, v) {                                            // 管理员的留言、问题、回答不用审核
