@@ -791,7 +791,27 @@ document.querySelector('#profile').onclick=()=>{
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
   modal('目前身分','<p>'+(ROLE.role==='admin'?'管理员：'+esc(dispName()):'一般用户：'+esc(nickname))+'</p><div class="actions"><button class="primary" id="logoutBtn" type="button">登出</button><button class="secondary" type="button" onclick="'+goLogin+'">切换身分</button></div>')};
 
-on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+
+function adminAnswerList(){
+  const answers=data.questions.flatMap(q=>q.answers.map(a=>({...a,questionTitle:q.title})));
+  return '<section class="section box"><h2>回答管理</h2>'+(answers.length?answers.map(a=>
+    '<div class="adminLine"><span><b>'+esc(a.questionTitle)+'</b><br>'+esc(a.author)+' · '+esc(a.content.slice(0,100))+'</span><button class="secondary" data-admin-answer-edit="'+a.id+'">修改回答</button></div>'
+  ).join(''):'<p class="muted">目前没有回答。</p>')+'</section>';
+}
+const answerAdminBase=admin;
+admin=function(){return answerAdminBase()+(ROLE.role==='admin'?adminAnswerList():'')};
+function openAdminAnswer(id){
+  const a=data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
+  if(!a)return;
+  modal('修改回答','<form data-admin-answer-form="'+id+'"><label class="field">回答内容<textarea name="content" required maxlength="2000">'+esc(a.content)+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-answer-status></p></form>');
+}
+ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(ROLE.role==='admin'&&(d.adminAnswerEdit!==undefined||d.ownEdit!==undefined)){
+    const id=Number(d.adminAnswerEdit??d.ownEdit);
+    const a=data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
+    if(a){stop(e);openAdminAnswer(id);return}
+  }
+
   try{
 /* ▼【文案：其他界面文字】 */
     if(d.confirmdelete){stop(e);const id=Number(d.confirmdelete);if(U[id])await API.deleteItem(U[id]);else await API.deletePost(id);dialog.close();await refresh('文章已删除')}
@@ -828,6 +848,22 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
+  if(d.adminAnswerForm!==undefined&&ROLE.role==='admin'){
+    stop(e);
+    const id=Number(d.adminAnswerForm),a=data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
+    const button=f.querySelector('button'),status=f.querySelector('[data-answer-status]');
+    if(!a||!U[id]||button?.disabled)return;
+    const content=new FormData(f).get('content');
+    if(button)button.disabled=true;
+    if(status)status.textContent='正在储存…';
+    try{
+      await API.updateItem(U[id],{content,title:a.title??null,tags:a.tags??[],category:a.category??''});
+      dialog.close();await refresh('回答已更新');
+    }catch(err){if(status)status.textContent=err.message||'储存失败，请稍后再试。';toast(err.message||'储存失败')}
+    finally{if(button)button.disabled=false}
+    return;
+  }
+
   if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form],[data-admin-nick]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
