@@ -20,7 +20,7 @@
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
   ‧ ⚪旧示范资料（网站已不显示这些，可忽略）：10
-  ‧ 提示讯息与弹窗（操作后出现的讯息）：49
+  ‧ 提示讯息与弹窗（操作后出现的讯息）：48
   ‧ 文章卡片：2
   ‧ 文章筛选标签：2
   ‧ 文章列表：1
@@ -30,7 +30,7 @@
   ‧ 留言与回答表单：3
   ‧ 文章内页：1
   ‧ 人物称号（每种人格的称号，新增人物时下拉选单也会显示）：1
-  ‧ 人物图鉴页：4
+  ‧ 人物图鉴页：5
   ‧ 问答内页：1
   ‧ 后台・编辑面板总览：3
   ‧ 后台・文章编辑视窗：2
@@ -57,7 +57,6 @@
   ‧ 提示・需要登录：1
   ‧ 人物资料预设值：1
   ‧ 后台・今日验证码与我的昵称：4
-  ‧ 后台・图片管理：2
   ‧ ⚠【勿改】资料用字串：15
 ══════════════════════════════════════════════════════
 -->
@@ -96,28 +95,6 @@
 </style><style>.categoryBadge{display:inline-flex;align-items:center;border:1px solid #725b47;border-radius:6px;background:#35291f;color:#e5c68e;padding:2px 8px;font-size:11px;margin:4px 0}.categoryTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.categoryTools select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}.categoryManagerForm{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.categoryManagerForm .field{flex:1;min-width:140px;margin:0}.categoryHint{font-size:11px;color:var(--muted);margin:4px 0}</style><style>#reset{display:none}</style>
 <style>.contentImg{display:block;max-width:100%;max-height:520px;margin:12px auto;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}.contentImg.big{max-height:none;cursor:zoom-out}</style>
 <style>.graphInfo .muted{white-space:pre-wrap}.cardBody p,.forumEntry p,.characterIntro p,.adminLine span{white-space:pre-line}</style>
-<style>
-.graphFactionControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
-.graphFactionControls label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px}
-.graphFactionControls select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:min(240px,65vw)}
-.graphNode[hidden]{display:none!important}
-.graphNode .portrait{border-color:var(--faction-color,#8e779f)}
-.graphNode.focus .portrait{border-color:var(--gold)}
-.graphFactionLabels{position:absolute;inset:0;pointer-events:none}
-.graphFactionLabels span{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--faction-color);color:var(--faction-color);background:#211b2de8;border-radius:12px;padding:2px 7px;font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.factionInfo{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
-.factionInfo h2{margin:4px 0 7px}
-.factionDescription{white-space:pre-wrap;overflow-wrap:anywhere}
-.adminLine small.factionDescription{display:block;max-height:5em;overflow:hidden;color:var(--muted);margin-top:4px}
-.factionHint{font-size:12px;margin:0 0 10px}
-.graphEdgeLabels{position:absolute;inset:0;pointer-events:none}
-.graphEdgeLabels span{position:absolute;transform:translate(-50%,-50%);color:#f0d3a0;background:#292133ed;border:1px solid #796342;border-radius:9px;padding:1px 6px;font-size:10px;line-height:1.5;max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.graphEdgeLabels span.crossFaction{color:#b7e5df;border-color:#537b78}
-.graphLines line.crossFaction{stroke:#8acdc4}
-.graphNode small.graphNodeFaction{display:block;color:var(--faction-color,#b9a8c6);font-size:10px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:600px){.graphEdgeLabels span{font-size:9px;padding:1px 4px}.graphNode small.graphNodeFaction{max-width:66px;font-size:9px}}
-
-</style>
 </head>
 <body>
 <div class="shell">
@@ -213,7 +190,7 @@ function commentList(list){return list.length?list.map(c=>'<div class="comment">
 /* ▼【文案：留言与回答表单】 */
 function commentForm(type,id){return '<form data-form="'+type+'" data-id="'+id+'"><label class="field">昵称<input name="author" required maxlength="24" value="'+esc(nickname)+'" placeholder="输入昵称"></label><label class="field">内容<textarea name="content" required maxlength="2000" placeholder="写下你的想法…"></textarea></label><button class="primary" type="submit">送出</button></form>'}
 /* ▼【文案：文章内页】 */
-function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button>'+(p.author?'<div class="muted" style="margin:8px 0 2px">投稿人：<b style="color:var(--gold)">'+esc(p.author)+'</b></div>':'')+'<div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+'</div><h1 class="pageTitle">'+esc(p.title)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
+function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button><div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+'</div><h1 class="pageTitle">'+esc(p.title)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
 const types=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
 /* ▼【文案：人物称号（每种人格的称号，新增人物时下拉选单也会显示）】 */
 const traits={INTJ:'策划者',INTP:'研究者',ENTJ:'领导者',ENTP:'辩思者',INFJ:'洞察者',INFP:'理想者',ENFJ:'引导者',ENFP:'探索者',ISTJ:'记录者',ISFJ:'守护者',ESTJ:'执行者',ESFJ:'协调者',ISTP:'技艺者',ISFP:'创作者',ESTP:'行动者',ESFP:'表演者'};
@@ -258,7 +235,7 @@ save();if(dialog.open)dialog.close();render();toast('已储存');});
 document.querySelector('#profile').textContent='登录入口';const oldSave=save;save=function(){oldSave();document.querySelector('#profile').textContent=nickname||'设定昵称'};
 function characterRecord(t){let r=CH[t];if(!r)return {name:'',bio:'',relations:''};let p=PROF[t]||{};return {name:r.name,bio:p.bio!==undefined?p.bio:(sampleCharacterBios[t]||''),relations:p.relations||''}}
 /* ▼【文案：后台・人物设定（新增与编辑视窗）】 */
-function characterEditor(t){let c=t?characterRecord(t):{name:'',bio:'',relations:''},m=t&&CH[t]?CH[t].mbti:MBTI16[0];modal(t?'编辑人物 · '+lab(t):'新增人物','<form data-form="character" data-id="'+esc(t||'')+'"><label class="field">人物名称<input name="name" required maxlength="50" value="'+esc(c.name)+'"></label><label class="field">人格类型<select name="mbti">'+MBTI16.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+x+' · '+TRAITS0[x]+'</option>').join('')+'</select></label>'+factionField(t)+'<label class="field">人物背景<textarea name="bio" maxlength="8000">'+esc(c.bio)+'</textarea></label><label class="field">人物关系<textarea name="relations" maxlength="4000">'+esc(c.relations)+'</textarea></label><button class="primary">储存人物</button></form>')}
+function characterEditor(t){let c=t?characterRecord(t):{name:'',bio:'',relations:''},m=t&&CH[t]?CH[t].mbti:MBTI16[0];modal(t?'编辑人物 · '+lab(t):'新增人物','<form data-form="character" data-id="'+esc(t||'')+'"><label class="field">人物名称<input name="name" required maxlength="50" value="'+esc(c.name)+'"></label><label class="field">人格类型<select name="mbti">'+MBTI16.map(x=>'<option value="'+x+'"'+(x===m?' selected':'')+'>'+x+' · '+TRAITS0[x]+'</option>').join('')+'</select></label><label class="field">人物背景<textarea name="bio" maxlength="8000">'+esc(c.bio)+'</textarea></label><label class="field">人物关系<textarea name="relations" maxlength="4000">'+esc(c.relations)+'</textarea></label><button class="primary">储存人物</button></form>')}
 /* ▼【文案：人物图鉴页】 */
 characters=function(){return '<div class="eyebrow">CHARACTER INDEX</div><h1 class="pageTitle">人物图鉴</h1><div class="grid">'+types.map(t=>'<button class="charTile" data-char="'+t+'"><strong>'+esc(lab(t))+'</strong><span>'+esc(characterRecord(t).name)+'</span><div class="muted">查看设定 →</div></button>').join('')+'</div>'};
 /* ▼【文案：后台・编辑面板总览】 */
@@ -272,236 +249,11 @@ const sampleEdges=[['INTJ','ENTP','思辨伙伴'],['INTJ','INFJ','理念交流']
 function edges(){return data.graphEdges||sampleEdges.map(e=>({a:e[0],b:e[1],label:e[2]}))}
 let graphFocus='INTJ';
 function portrait(t){let i=types.indexOf(t),colors=[['#6f527c','#d3a276','#33253d'],['#485878','#e1b28f','#252c46'],['#79516d','#d9a18e','#3b283e'],['#47686b','#dcb394','#26393e'],['#6b5b45','#d1a180','#362c29']],p=colors[i%5],style=i%4;let hair=style===0?'M24 45Q15 13 49 13q36 1 28 36l-8-15Q48 36 36 26l-9 24z':style===1?'M20 48Q15 16 43 12q36-5 38 34l-11-13-5 11-13-18-23 20z':style===2?'M20 54Q13 15 46 12q39-1 36 43l-12-10-2-12Q46 39 31 28l-1 24z':'M22 47Q17 19 42 13q38-8 39 33l-10-7-5-13-28 15-9 9z';return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+p[0]+'"/><circle cx="50" cy="39" r="34" fill="none" stroke="#e4c99b" opacity=".4"/><path d="M8 100q5-28 30-33h24q25 5 30 33" fill="'+p[2]+'"/><path d="m38 67 12 21 12-21-5-7H43z" fill="'+p[1]+'"/><path d="M28 36q-2 26 15 34 7 5 14 0 16-10 15-34z" fill="'+p[1]+'"/><path d="'+hair+'" fill="'+p[2]+'"/><path d="M34 48q5-3 10 0m12 0q5-3 10 0m-24 12q8 4 16 0" fill="none" stroke="#573b42" stroke-width="2" stroke-linecap="round"/><path d="m34 69 16 21 16-21-8 28H42z" fill="#e0c497" opacity=".8"/><path d="M0 91h100" stroke="#e4c99b" opacity=".3"/></svg>'}
-let graphFactionFilter='all',graphFactionInitialized=false,factionDataAvailable=false;
-const factionColors=['#ddb879','#b69ade','#79b9ac','#de94aa','#83aee2','#c5bd78','#dd9977','#91bd80'];
-function cleanFaction(value){return String(value||'').trim().slice(0,40)}
-function factionName(t){return cleanFaction(PROF[t]?.faction)}
-function factionKey(t){const name=factionName(t);return name?'f:'+name:'none'}
-function factionNames(){return [...new Set(types.map(factionName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hans'))}
-function factionDescription(name){
-  const n=cleanFaction(name);
-  if(!n)return '';
-  for(const t of types)if(factionName(t)===n&&PROF[t]?.faction_description)return String(PROF[t].faction_description);
-  return '';
-}
-function factionColor(key){
-  let hash=0;for(const c of key)hash=(hash*31+c.codePointAt(0))>>>0;
-  return key==='none'?'#9d95a6':factionColors[hash%factionColors.length];
-}
-function factionLabel(key){return key==='none'?'未分组':key.slice(2)}
-function ensureGraphFaction(){
-  if(!types.includes(graphFocus))graphFocus=types[0];
-  if(!factionDataAvailable){graphFactionFilter='all';return}
-  if(!graphFactionInitialized&&types.length){
-    const key=factionKey(graphFocus);
-    graphFactionFilter=key==='none'?'all':key;graphFactionInitialized=true;
-  }
-  if(graphFactionFilter!=='all'&&!types.some(t=>factionKey(t)===graphFactionFilter))graphFactionFilter='all';
-}
-function graphFactionMembers(){
-  return graphFactionFilter==='all'?types.slice():types.filter(t=>factionKey(t)===graphFactionFilter);
-}
-function graphDirectNeighbors(t=graphFocus){
-  const near=new Set();
-  edges().forEach(e=>{if(e.a===t&&types.includes(e.b))near.add(e.b);if(e.b===t&&types.includes(e.a))near.add(e.a)});
-  return near;
-}
-function graphVisibleTypes(){
-  if(!factionDataAvailable||graphFactionFilter==='all')return types.slice();
-  const members=new Set(graphFactionMembers()),near=graphDirectNeighbors();
-  return types.filter(t=>members.has(t)||t===graphFocus||near.has(t));
-}
-function graphCountText(){
-  if(graphFactionFilter==='all')return '显示 '+types.length+' 人';
-  const members=graphFactionMembers().length,total=graphVisibleTypes().length;
-  return '本组 '+members+' 人 · 跨组关系 '+Math.max(0,total-members)+' 人';
-}
-function factionField(t){
-  return '<label class="field">所属势力<input name="faction" maxlength="40" list="characterFactionOptions" value="'+esc(factionName(t))+'" placeholder="选择或输入新势力"></label>'+
-    '<datalist id="characterFactionOptions">'+factionNames().map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist>'+
-    '<p class="muted factionHint">留空会归入未分组。势力介绍可在编辑面板的「势力管理」中填写。</p>';
-}
-function graphFactionControls(){
-  ensureGraphFaction();
-  if(!factionDataAvailable)return '<div class="graphFactionControls"><p class="muted">登录后可查看势力分组与介绍。</p></div>';
-  const keys=[...new Set(types.map(factionKey))].sort((a,b)=>factionLabel(a).localeCompare(factionLabel(b),'zh-Hans'));
-  return '<div class="graphFactionControls"><label>势力筛选 <select id="graphFactionSelect" aria-label="势力筛选">'+
-    '<option value="all" '+(graphFactionFilter==='all'?'selected':'')+'>全部势力</option>'+
-    keys.map(k=>'<option value="'+esc(k)+'" '+(graphFactionFilter===k?'selected':'')+'>'+esc(factionLabel(k))+' · '+types.filter(t=>factionKey(t)===k).length+' 人</option>').join('')+
-    '</select></label><span class="muted" id="graphFactionCount">'+graphCountText()+'</span></div>';
-}
-function graphPositions(){
-  ensureGraphFaction();
-  const visible=graphVisibleTypes(),near=graphDirectNeighbors();
-  if(!visible.includes(graphFocus))graphFocus=visible[0];
-  const pos={[graphFocus]:[50,48]},labels=[];
-  const others=visible.filter(t=>t!==graphFocus),direct=others.filter(t=>near.has(t)),rest=others.filter(t=>!near.has(t));
-  function ring(list,rx,ry,offset){list.forEach((t,i)=>{
-    const a=-Math.PI/2+offset+2*Math.PI*i/list.length;
-    pos[t]=[50+rx*Math.cos(a),48+ry*Math.sin(a)];
-  })}
-  if(direct.length>8){
-    ring(direct.slice(0,8),25,26,0);
-    ring(direct.slice(8).concat(rest),42,39,Math.PI/12);
-  }else{
-    ring(direct,28,28,0);
-    const groups=new Map();
-    rest.forEach(t=>{const k=factionKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)});
-    if(factionDataAvailable&&graphFactionFilter==='all'&&groups.size>1){
-      const keys=[...groups.keys()].sort((a,b)=>factionLabel(a).localeCompare(factionLabel(b),'zh-Hans'));
-      const spreadX=Math.min(8,24*Math.sin(Math.PI/Math.max(3,keys.length)));
-      const spreadY=Math.min(6,19*Math.sin(Math.PI/Math.max(3,keys.length)));
-      keys.forEach((key,i)=>{
-        const a=-Math.PI/2+Math.PI/keys.length+2*Math.PI*i/keys.length,cx=50+38*Math.cos(a),cy=48+36*Math.sin(a),members=groups.get(key);
-        members.forEach((t,j)=>{
-          const angle=j*2.3999632297,r=members.length===1?0:Math.sqrt((j+.5)/members.length);
-          pos[t]=[cx+spreadX*r*Math.cos(angle),cy+spreadY*r*Math.sin(angle)];
-        });
-        labels.push({key,x:cx,y:cy-spreadY-3});
-      });
-    }else ring(rest,42,39,Math.PI/12);
-  }
-  return {pos,near,labels};
-}
-function graphPage(){
-  return '<div class="eyebrow">CHARACTER CONNECTIONS</div><h1 class="pageTitle">人物关系图</h1>'+
-    '<p class="muted">选取头像查看直接关系，或依势力筛选人物。</p>'+graphFactionControls()+
-    '<div class="graphStage" id="graphStage"><svg class="graphLines" id="graphLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>'+
-    '<div class="graphFactionLabels" id="graphFactionLabels" aria-hidden="true"></div><div class="graphEdgeLabels" id="graphEdgeLabels" aria-hidden="true"></div>'+
-    types.map(t=>'<button class="graphNode" data-graph-node="'+esc(t)+'" aria-label="查看 '+esc(cname(t))+'（'+esc(lab(t))+'）的关系"><div class="portrait">'+portrait(t)+'</div><span>'+esc(cname(t).slice(0,6))+'</span><small style="display:block;font-size:10px;opacity:.7">'+esc(lab(t))+'</small>'+
-      (factionDataAvailable&&factionName(t)?'<small class="graphNodeFaction">'+esc(factionName(t))+'</small>':'')+'</button>').join('')+
-    '</div><div id="graphDetails" class="graphInfo"></div><p class="graphLegend">金色线条为同势力关系，青色线条为跨势力关系。点选头像可切换中心人物。</p>';
-}
-function selectGraphCharacter(t){
-  if(!types.includes(t))return;
-  graphFocus=t;
-  if(factionDataAvailable&&graphFactionFilter!=='all'&&factionKey(t)!==graphFactionFilter)graphFactionFilter=factionKey(t);
-  updateGraph();
-}
-function renderGraphEdges(stage,lines,related,pos,focus){
-  if(!lines.isConnected)return;
-  const links=related.map(e=>{
-    const t=e.a===focus?e.b:e.a;
-    return {t,p:pos[t],label:e.label||'直接关系',
-      cross:!!factionName(focus)&&!!factionName(t)&&factionKey(focus)!==factionKey(t)};
-  }).filter(l=>l.p);
-  lines.innerHTML=links.map(l=>'<line '+(l.cross?'class="crossFaction" ':'')+
-    'pathLength="1" x1="50" y1="48" x2="'+l.p[0]+'" y2="'+l.p[1]+'"/>').join('');
-  const layer=stage.querySelector('#graphEdgeLabels');if(!layer)return;
-  layer.replaceChildren();
-  const bounds=stage.getBoundingClientRect(),w=bounds.width,h=bounds.height;
-  if(!w||!h)return;
-  const occupied=Object.entries(pos).map(([t,p])=>{
-    const x=p[0]*w/100,y=p[1]*h/100,r=t===focus?49:32;
-    return {left:x-r,right:x+r,top:y-r,bottom:y+r+15};
-  });
-  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-  links.forEach(l=>{
-    const x1=w*.5,y1=h*.48,x2=l.p[0]*w/100,y2=l.p[1]*h/100;
-    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
-    const labelWidth=Math.min(136,Math.max(38,Array.from(l.label).length*12+16)),labelHeight=20;
-    let spot=null;
-    for(const part of [.5,.4,.6,.3,.7]){
-      for(const offset of [0,14,-14,26,-26]){
-        const x=x1+dx*part-dy/len*offset,y=y1+dy*part+dx/len*offset;
-        const box={left:x-labelWidth/2,right:x+labelWidth/2,top:y-labelHeight/2,bottom:y+labelHeight/2};
-        if(box.left<3||box.right>w-3||box.top<3||box.bottom>h-3||occupied.some(b=>overlaps(box,b)))continue;
-        spot={x,y,box};break;
-      }
-      if(spot)break;
-    }
-    if(!spot)return;
-    occupied.push(spot.box);
-    const el=document.createElement('span');el.textContent=l.label;el.title=l.label;
-    if(l.cross)el.classList.add('crossFaction');
-    el.style.left=(spot.x/w*100)+'%';el.style.top=(spot.y/h*100)+'%';
-    layer.append(el);
-  });
-}
-function updateGraph(){
-  const stage=document.querySelector('#graphStage');if(!stage||!types.length)return;
-  ensureGraphFaction();
-  const visible=graphVisibleTypes();if(!visible.includes(graphFocus))graphFocus=visible[0]||types[0];
-  const {pos,near,labels}=graphPositions();
-  stage.querySelectorAll('[data-graph-node]').forEach(b=>{
-    const t=b.dataset.graphNode,p=pos[t];b.hidden=!p;
-    if(!p)return;
-    b.style.left=p[0]+'%';b.style.top=p[1]+'%';
-    b.style.setProperty('--faction-color',factionColor(factionKey(t)));
-    b.classList.toggle('focus',t===graphFocus);
-    b.classList.toggle('unrelated',t!==graphFocus&&!near.has(t));
-    b.setAttribute('aria-pressed',String(t===graphFocus));
-  });
-  const labelLayer=stage.querySelector('#graphFactionLabels');
-  if(labelLayer){
-    labelLayer.replaceChildren();
-    labels.forEach(l=>{
-      const el=document.createElement('span');el.textContent=factionLabel(l.key);
-      el.style.left=l.x+'%';el.style.top=l.y+'%';el.style.setProperty('--faction-color',factionColor(l.key));
-      labelLayer.append(el);
-    });
-  }
-  const select=document.querySelector('#graphFactionSelect');if(select)select.value=graphFactionFilter;
-  const count=document.querySelector('#graphFactionCount');if(count)count.textContent=graphCountText();
-  const related=edges().filter(e=>(e.a===graphFocus||e.b===graphFocus)&&types.includes(e.a===graphFocus?e.b:e.a));
-  const lines=document.querySelector('#graphLines');if(!lines)return;
-  lines.innerHTML='';stage.querySelector('#graphEdgeLabels')?.replaceChildren();clearTimeout(updateGraph.timer);
-  const focus=graphFocus;
-  updateGraph.timer=setTimeout(()=>renderGraphEdges(stage,lines,related,pos,focus),
-    matchMedia('(prefers-reduced-motion: reduce)').matches?0:520);
-  const c=characterRecord(graphFocus),name=factionName(graphFocus),desc=factionDescription(name);
-  const factionBox=!factionDataAvailable?'':('<section class="factionInfo"><div class="eyebrow">CHARACTER FACTION</div><h2>所属势力 · '+esc(name||'未分组')+'</h2>'+
-    (name?'<p class="muted factionDescription">'+esc(desc||'此势力尚未填写介绍。')+'</p>'+
-      '<div class="actions"><button class="secondary" data-graph-faction="'+esc('f:'+name)+'">查看同势力成员</button>'+
-      (IS_ADMIN?'<button class="secondary" data-faction-edit="'+esc(name)+'">编辑势力介绍</button>':'')+'</div>':
-      '<p class="muted">此人物尚未指定势力。</p>')+'</section>');
-  document.querySelector('#graphDetails').innerHTML=
-    '<div class="box"><div class="eyebrow">SELECTED CHARACTER</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2><div class="muted">'+esc(c.bio||'人物背景尚未填写。')+'</div></div>'+
-    '<div class="box"><h2>直接关系</h2>'+(related.length?related.map(e=>{
-      const t=e.a===graphFocus?e.b:e.a;
-      return '<button class="graphRelation" data-graph-node="'+esc(t)+'"><b>'+esc(cname(t))+'</b><span>'+esc(lab(t))+' · '+esc(e.label)+
-        (factionDataAvailable?' · '+esc(factionName(t)||'未分组'):'')+'</span></button>';
-    }).join(''):'<p class="muted">尚未建立关系。</p>')+factionBox+'</div>';
-}
-function factionEditor(name){
-  if(!IS_ADMIN)return;
-  const n=cleanFaction(name);
-  if(!n||!factionNames().includes(n))return;
-  modal('编辑势力 · '+n,'<form data-faction-form data-faction-original="'+esc(n)+'">'+
-    '<label class="field">势力名称<input name="name" required maxlength="40" value="'+esc(n)+'"></label>'+
-    '<label class="field">势力介绍<textarea name="description" maxlength="8000" placeholder="填写势力背景、宗旨或其他介绍">'+esc(factionDescription(n))+'</textarea></label>'+
-    '<p class="muted">名称与介绍会同步更新此势力的所有成员。</p><button class="primary" type="submit">储存势力</button></form>');
-}
-function factionManager(){
-  const names=factionNames();
-  return '<section class="section box"><div class="eyebrow">CHARACTER FACTIONS</div><h2>势力管理</h2>'+
-    '<p class="muted">在人物设定中填写所属势力即可建立分组。此处可编辑势力名称与介绍。</p>'+
-    (names.length?names.map(n=>'<div class="adminLine"><span><b>'+esc(n)+'</b> · '+types.filter(t=>factionName(t)===n).length+' 人'+
-      '<small class="factionDescription">'+esc(factionDescription(n)||'尚未填写介绍')+'</small></span><button class="secondary" data-faction-edit="'+esc(n)+'">编辑势力</button></div>').join(''):
-      '<p class="muted">尚无势力。请先在人物设定中填写所属势力。</p>')+'</section>';
-}
-document.addEventListener('change',e=>{
-  if(e.target.id!=='graphFactionSelect')return;
-  graphFactionFilter=e.target.value;
-  const members=graphFactionMembers();if(!members.includes(graphFocus))graphFocus=members[0];
-  updateGraph();
-});
-document.addEventListener('click',e=>{
-  const b=e.target.closest?.('button');if(!b)return;
-  if(b.dataset.factionEdit!==undefined){
-    e.preventDefault();e.stopImmediatePropagation();factionEditor(b.dataset.factionEdit);
-  }else if(b.dataset.graphFaction!==undefined){
-    e.preventDefault();e.stopImmediatePropagation();graphFactionFilter=b.dataset.graphFaction;
-    const members=graphFactionMembers();if(!members.includes(graphFocus))graphFocus=members[0];
-    updateGraph();
-  }
-},true);
-let graphResizeTimer;
-window.addEventListener('resize',()=>{
-  if(!document.querySelector('#graphStage'))return;
-  clearTimeout(graphResizeTimer);graphResizeTimer=setTimeout(()=>updateGraph(),180);
-});
-
+function graphPositions(){let near=new Set();edges().forEach(e=>{if(e.a===graphFocus)near.add(e.b);if(e.b===graphFocus)near.add(e.a)});let neighbors=types.filter(t=>t!==graphFocus&&near.has(t)),others=types.filter(t=>t!==graphFocus&&!near.has(t));let pos={[graphFocus]:[50,48]};function ring(list,rx,ry,offset){list.forEach((t,i)=>{let a=-Math.PI/2+offset+2*Math.PI*i/list.length;pos[t]=[50+rx*Math.cos(a),48+ry*Math.sin(a)]})}if(neighbors.length<=8){ring(neighbors,30,30,0);ring(others,42,39,Math.PI/12)}else{ring(neighbors.slice(0,8),27,26,0);ring(neighbors.slice(8).concat(others),42,39,Math.PI/12)}return {pos,near}}
+/* ▼【文案：人物关系图】 */
+function graphPage(){return '<div class="eyebrow">CHARACTER CONNECTIONS</div><h1 class="pageTitle">人物关系图</h1><p class="muted">选取任一头像，查看该人物的直接关系。关系资料为可编辑的示范设定。</p><div class="graphStage" id="graphStage"><svg class="graphLines" id="graphLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>'+types.map(t=>'<button class="graphNode" data-graph-node="'+t+'" aria-label="查看 '+esc(cname(t))+'（'+esc(lab(t))+'）的关系"><div class="portrait">'+portrait(t)+'</div><span>'+esc(cname(t).slice(0,6))+'</span><small style="display:block;font-size:10px;opacity:.7">'+esc(lab(t))+'</small></button>').join('')+'</div><div id="graphDetails" class="graphInfo"></div><p class="graphLegend">金色线条代表目前选取人物的直接关系。</p>'}
+/* ▼【文案：人物关系图】 */
+function updateGraph(){let stage=document.querySelector('#graphStage');if(!stage||!types.length)return;if(!types.includes(graphFocus))graphFocus=types[0];let {pos,near}=graphPositions();stage.querySelectorAll('[data-graph-node]').forEach(b=>{let t=b.dataset.graphNode;b.style.left=pos[t][0]+'%';b.style.top=pos[t][1]+'%';b.classList.toggle('focus',t===graphFocus);b.classList.toggle('unrelated',t!==graphFocus&&!near.has(t));b.setAttribute('aria-pressed',String(t===graphFocus))});let related=edges().filter(e=>e.a===graphFocus||e.b===graphFocus);let lines=document.querySelector('#graphLines');lines.innerHTML='';clearTimeout(updateGraph.timer);updateGraph.timer=setTimeout(()=>{if(!lines.isConnected)return;lines.innerHTML=related.map(e=>{let t=e.a===graphFocus?e.b:e.a;return '<line pathLength="1" x1="50" y1="48" x2="'+pos[t][0]+'" y2="'+pos[t][1]+'"/>'}).join('')},matchMedia('(prefers-reduced-motion: reduce)').matches?0:520);let c=characterRecord(graphFocus);document.querySelector('#graphDetails').innerHTML='<div class="box"><div class="eyebrow">SELECTED CHARACTER</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2><div class="muted">'+esc(c.bio||'人物背景尚未填写。')+'</div></div><div class="box"><h2>直接关系</h2>'+ (related.length?related.map(e=>{let t=e.a===graphFocus?e.b:e.a;return '<button class="graphRelation" data-graph-node="'+t+'"><b>'+esc(cname(t))+'</b><span>'+esc(lab(t))+' · '+esc(e.label)+'</span></button>'}).join(''):'<p class="muted">尚未建立关系。</p>')+'</div>'}
 /* ▼【文案：后台・人物关系管理】 */
 function graphEditor(){return '<section class="section box"><div class="sectionHead"><h2>人物关系管理</h2></div><form data-graph-form><label class="field">起点人物<select name="a">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">对方人物<select name="b">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">关系名称<input name="label" required maxlength="40" placeholder="例如：研究伙伴"></label><button class="primary">新增或更新关系</button></form>'+edges().map((e,i)=>'<div class="adminLine"><span>'+esc(cname(e.a))+' ↔ '+esc(cname(e.b))+' · '+esc(e.label)+'</span><button class="secondary" data-remove-edge="'+i+'">移除</button></div>').join('')+'</section>'}
 const prevRender=render;render=function(){prevRender();if(page==='graph')updateGraph()};
@@ -511,7 +263,7 @@ const prevCharactersGraph=characters;characters=function(){return '<div class="a
 /* ▼【文案：导览列名称与页面标题】 */
 document.querySelector('#nav').insertAdjacentHTML('beforeend','<button data-page="graph">'+icon('people')+' 人物关系图</button>');
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let t=b.dataset.graphNode;if(t&&types.includes(t)){e.stopImmediatePropagation();selectGraphCharacter(t);return}if(b.dataset.removeEdge!==undefined){e.stopImmediatePropagation();let arr=edges();arr.splice(Number(b.dataset.removeEdge),1);data.graphEdges=arr;save();render();toast('关系已移除')}},true);
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let t=b.dataset.graphNode;if(t&&types.includes(t)){e.stopImmediatePropagation();graphFocus=t;updateGraph();return}if(b.dataset.removeEdge!==undefined){e.stopImmediatePropagation();let arr=edges();arr.splice(Number(b.dataset.removeEdge),1);data.graphEdges=arr;save();render();toast('关系已移除')}},true);
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-graph-form]'))return;e.preventDefault();e.stopImmediatePropagation();let v=Object.fromEntries(new FormData(f));if(v.a===v.b){toast('请选择两位不同人物');return}let arr=edges();let old=arr.find(x=>(x.a===v.a&&x.b===v.b)||(x.a===v.b&&x.b===v.a));if(old)old.label=v.label.trim();else arr.push({...v,label:v.label.trim()});data.graphEdges=arr;save();render();toast('关系已储存')},true);
 let ownIds=[];try{ownIds=JSON.parse(sessionStorage.getItem('midnight-demo-own')||'[]')}catch(e){}
@@ -600,9 +352,11 @@ function storyLinks(){return data.storyClues||{'3':[1,2,3]}}
 function chapterFiles(id){let ids=storyLinks()[String(id)]||[];return archiveFiles().filter(f=>ids.includes(f.id)).sort((a,b)=>Number(a.number)-Number(b.number))}
 function unifiedHeader(en,title,desc){return '<header class="unifiedHeader"><div class="eyebrow">'+en+'</div><h1>'+title+'</h1><p>'+desc+'</p></header>'}
 /* ▼【文案：人物图鉴页】 */
-function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+graph.slice(graph.indexOf('<div class="graphFactionControls"'))}
+function characterIntroHtml(){if(!types.includes(graphFocus))graphFocus=types[0];let c=characterRecord(graphFocus);return '<div class="portrait">'+portrait(graphFocus)+'</div><div><div class="eyebrow">CHARACTER PROFILE</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2><p>'+esc(c.bio?c.bio.slice(0,150)+(c.bio.length>150?'…':''):'选取头像查看人物介绍与直接关系。')+'</p></div>'}
+/* ▼【文案：人物图鉴页】 */
+function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+'<section class="characterIntro" id="characterIntro">'+characterIntroHtml()+'</section>'+graph.slice(graph.indexOf('<div class="graphStage"'))}
 /* ▼【文案：人物关系图】 */
-const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let details=document.querySelector('#graphDetails'),c=characterRecord(graphFocus);if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
+const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let intro=document.querySelector('#characterIntro');if(intro&&intro.isConnected)intro.innerHTML=characterIntroHtml();let details=document.querySelector('#graphDetails'),c=characterRecord(graphFocus);if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
 function storyWorkspace(){
 let posts=storyPosts();if(!posts.some(p=>p.id===storySelected)){storySelected=posts[0]?.id||null;clueSelected=null}
 let p=posts.find(p=>p.id===storySelected),linked=p?chapterFiles(p.id):[],files=(clueMode==='all'?archiveFiles():linked).slice().sort((a,b)=>Number(a.number)-Number(b.number));
@@ -626,7 +380,7 @@ let b=e.target.closest('button');if(!b)return;let d=b.dataset;
 if(d.storySelect){e.stopImmediatePropagation();storySelected=Number(d.storySelect);clueSelected=null;clueMode='linked';render();document.querySelector('[data-story-select="'+storySelected+'"]')?.focus({preventScroll:true})}
 else if(d.clueSelect){e.stopImmediatePropagation();clueSelected=Number(d.clueSelect);render();document.querySelector('[data-clue-select="'+clueSelected+'"]')?.focus({preventScroll:true})}
 else if(d.clueMode){e.stopImmediatePropagation();clueMode=d.clueMode;clueSelected=null;render();document.querySelector('[data-clue-mode="'+clueMode+'"]')?.focus({preventScroll:true})}
-else if(d.post){let p=data.posts.find(p=>p.id===Number(d.post));if(postRole(p)==='story'){e.stopImmediatePropagation();storySelected=p.id;clueSelected=null;clueMode='linked';navigate('story')}}
+else if(d.post){let p=data.posts.find(p=>p.id===Number(d.post));if(isCharacterStory(p)){e.stopImmediatePropagation();navigate('characterStory',p.id)}else if(postRole(p)==='story'){e.stopImmediatePropagation();storySelected=p.id;clueSelected=null;clueMode='linked';navigate('story')}}
 },true);
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-story-links]'))return;e.preventDefault();e.stopImmediatePropagation();let fd=new FormData(f);data.storyClues={...storyLinks(),[f.dataset.storyLinks]:fd.getAll('file').map(Number)};save();toast('线索对照已储存')},true);
@@ -682,10 +436,23 @@ let defaults={'公告':['公告','学院生活'],'人物笔记':['人物笔记']
 /* ▼⚠【勿改】资料用字串｜这里的中文是「资料用的名称」，要和数据库里已存的内容一致；乱改会让分类或筛选失效。要改请先告诉我，或连同数据库一起改。 */
 return defaults[x.category]||(Array.isArray(x.answers)?['讨论']:[]);
 }
-function tagCatalog(all){
-let posts=all?data.posts:data.posts.filter(p=>postRole(p)!=='story');
-let list=[...(Array.isArray(data.tagNames)?data.tagNames:[]),...posts.flatMap(recordTags),...data.questions.flatMap(recordTags)];
-return parseTagsWide(list);
+function isCharacterStory(p){return !!p&&!p.kindOfSubmission&&postRole(p)==='character'}
+function tagCatalog(all=false,scope='articles'){
+const questionTags=data.questions.flatMap(recordTags);
+const characterTags=data.posts.filter(isCharacterStory).flatMap(recordTags);
+if(scope==='questions')return parseTagsWide(questionTags);
+if(scope==='characters')return parseTagsWide(characterTags);
+const posts=scope==='all'?data.posts:data.posts.filter(p=>!isCharacterStory(p)&&(all||postRole(p)!=='story'));
+const postTags=posts.flatMap(recordTags);
+const named=Array.isArray(data.tagNames)?data.tagNames:[];
+if(scope==='all')return parseTagsWide([...named,...postTags,...questionTags]);
+const otherKeys=new Set([...questionTags,...characterTags].map(t=>t.toLowerCase()));
+const postKeys=new Set(postTags.map(t=>t.toLowerCase()));
+const articleNames=named.filter(n=>{
+  const key=parseTags([n])[0]?.toLowerCase();
+  return key&&(!otherKeys.has(key)||postKeys.has(key));
+});
+return parseTagsWide([...articleNames,...postTags]);
 }
 function parseTagsWide(list){let out=[];list.forEach(v=>{let t=parseTags([v])[0];if(t&&!out.some(x=>x.toLowerCase()===t.toLowerCase()))out.push(t)});return out.sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
 let feedTag='',feedView='all',feedSort='recent';
@@ -704,26 +471,26 @@ let scope=isQuestion?'questions':'articles',action=isQuestion?'data-question':'d
 return '<article class="forumEntry"><div class="eyebrow">'+(isQuestion?'QUESTION':postRole(x)==='publication'?'SCHOOL PUBLICATION':'ARTICLE')+'</div><h2><button '+action+'="'+x.id+'">'+esc(x.title)+'</button></h2><p>'+esc(x.summary||x.content.slice(0,110))+'</p>'+tagPills(recordTags(x),true,scope)+'<div class="forumMeta"><span>'+esc(x.author||'学院编辑')+'</span><span>'+esc(x.date)+'</span><span>◌ '+count+(isQuestion?' 回答':' 留言')+'</span></div></article>';
 }
 function forumPage(){
-let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
+let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>!isCharacterStory(p)&&postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
 if(feedCategoryChosen)list=list.filter(x=>topicOf(x)===feedCategory);if(feedTag)list=list.filter(x=>recordTags(x).some(t=>t.toLowerCase()===feedTag.toLowerCase()));
 list.sort((a,b)=>{let count=x=>isQ?x.answers.length:data.comments.filter(c=>c.postId===x.id).length;return feedSort==='discussion'?count(b)-count(a)||String(b.date).localeCompare(String(a.date)):String(b.date).localeCompare(String(a.date))});
 /* ▼【文案：文章与刊物页】 */
-return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog().map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
+return '<header class="forumHeader"><div class="eyebrow">SCHOOL PUBLICATIONS & DISCUSSIONS</div><h1>文章与校内刊物</h1><p>透过 hashtag 探索学院文章、刊物与问答。</p></header><div class="forumLayout"><section><div class="forumViews">'+[['all','文章'],['questions','问答贴文']].map(([v,n])=>'<button class="chip '+(feedView===v?'active':'')+'" data-feed-view="'+v+'">'+n+'</button>').join('')+'</div><div class="feedTools"><span class="muted">'+(feedTag?'目前标签 #'+esc(feedTag):'共 '+list.length+' 篇')+(feedTag?' <button class="linkbtn" data-clear-tag="1">清除</button>':'')+'</span><select id="feedSort" aria-label="贴文排序"><option value="recent" '+(feedSort==='recent'?'selected':'')+'>最新发布</option><option value="discussion" '+(feedSort==='discussion'?'selected':'')+'>最多讨论</option></select></div>'+(list.length?list.map(x=>forumEntry(x,isQ)).join(''):'<div class="archiveEmpty">没有符合条件的贴文。</div>')+'</section><aside class="box tagPanel"><div class="eyebrow">HASHTAGS</div><h2>探索标签</h2><div class="tagCloud">'+tagCatalog(false,isQ?'questions':'articles').map(t=>'<button class="hashPill '+(feedTag===t?'selected':'')+'" data-tag-filter="'+esc(t)+'" data-tag-scope="'+(isQ?'questions':'articles')+'">#'+esc(t)+'</button>').join('')+'</div></aside></div>';
 }
 const renderForumBase=render;render=function(){renderForumBase();if(page==='articles')content.innerHTML=forumPage()};
-function tagEditorHtml(tags){
+function tagEditorHtml(tags,scope='articles'){
 /* ▼【文案：标签输入栏】 */
-return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
+return '<div class="tagEditor"><label class="field">Hashtag<input name="tags" value="'+esc(tags.map(t=>'#'+t).join(' '))+'" placeholder="#学院生活 #讨论" maxlength="200"></label><div class="tagHelp">输入新标签或点选现有标签，最多 8 个。</div><div class="tagSuggestions">'+tagCatalog(IS_ADMIN,scope).slice(0,24).map(t=>'<button type="button" class="hashPill '+(tags.includes(t)?'selected':'')+'" data-tag-add="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div></div>';
 }
-function attachTagEditor(tags){
+function attachTagEditor(tags,scope='articles'){
 let form=document.querySelector('#dialogBody form');if(!form)return;
-let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags));
+let submit=form.querySelector('button');if(submit)submit.insertAdjacentHTML('beforebegin',tagEditorHtml(tags,scope));
 /* ▼【文案：标签输入栏】 */
 let sel=form.querySelector('select[name="category"]');if(sel&&sel.closest('label')?.firstChild)sel.closest('label').firstChild.textContent='内容用途';
 }
-const editPostTags=editPost;editPost=function(id){editPostTags(id);attachTagEditor(recordTags(data.posts.find(p=>p.id===id)))};
-const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([])};
-const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x))};
+const editPostTags=editPost;editPost=function(id){editPostTags(id);const p=data.posts.find(p=>p.id===id);attachTagEditor(recordTags(p),isCharacterStory(p)?'characters':'articles')};
+const askQuestionTags=askQuestion;askQuestion=function(){askQuestionTags();attachTagEditor([],'questions')};
+const editOwnTags=editOwn;editOwn=function(id){let x=queue().find(a=>a.id===id)||findPublished(id);editOwnTags(id);if(x?.kind==='question')attachTagEditor(recordTags(x),'questions')};
 const reviewTags=reviewItem;reviewItem=function(id,approve){
 let x=queue().find(a=>a.id===id);reviewTags(id,approve);
 if(approve&&x?.kind==='question'&&x.tags!==undefined&&!queue().some(a=>a.id===id)){let q=data.questions.find(q=>q.id===(x.targetId||x.id));if(q){q.tags=parseTags(x.tags);save();render()}}
@@ -742,7 +509,7 @@ else if(d.tagAdd!==undefined){e.stopImmediatePropagation();let input=b.closest('
 document.addEventListener('input',e=>{let el=e.target;if(el.name==='tags'&&el.closest('.tagEditor')){let tags=parseTags(el.value);el.closest('.tagEditor').querySelectorAll('[data-tag-add]').forEach(b=>b.classList.toggle('selected',tags.includes(b.dataset.tagAdd)))}});
 document.addEventListener('change',e=>{if(e.target.id==='feedSort'){feedSort=e.target.value;render()}});
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog().some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
+document.addEventListener('submit',e=>{let f=e.target;if(!f.matches('[data-tag-create]'))return;e.preventDefault();e.stopImmediatePropagation();let t=parseTags(new FormData(f).get('tag'))[0];if(!t){toast('请输入有效标签');return}if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}data.tagNames=[...(data.tagNames||[]),t];save();render();toast('标签已建立')},true);
 
 
 /* ▼【文案：文章与刊物页】 */
@@ -772,7 +539,7 @@ if(x?.kind==='publication'){let f=document.querySelector('#dialogBody form');if(
 };
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b?.dataset.publicationNew){e.stopImmediatePropagation();publicationForm()}},true);
 document.addEventListener('submit',e=>{
-let f=e.target;if(!f.matches('[data-publication-form]'))return;e.preventDefault();e.stopImmediatePropagation();
+let f=e.target;if(!f.matches('[data-publication-form],[data-admin-nick]'))return;e.preventDefault();e.stopImmediatePropagation();
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 let v=Object.fromEntries(new FormData(f));nickname=v.author.trim();submitForReview('publication',v);dialog.close();render();toast('刊物已送审，可至「我的投稿」查看');
 },true);
@@ -811,9 +578,9 @@ if(target){target.topicCategory=x.topicCategory;save();render()}
 };
 /* ▼【文案：后台・分类管理】 */
 /* ▼【文案：后台・分类管理】 */
-const roleNames={article:'一般文章',notice:'公告',character:'人物研究',story:'剧情章节（显示在主线页）',publication:'校内刊物',discussion:'问答讨论'};
+const roleNames={article:'一般文章',notice:'公告',character:'人物研究（人物故事页）',story:'剧情章节（显示在主线页）',publication:'校内刊物',discussion:'问答讨论'};
 function roleOptions(cur){return Object.entries(roleNames).map(([k,v])=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+v+'</option>').join('')}
-function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><label class="field">分类类型<select name="role">'+roleOptions('article')+'</select></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。改名会同步更新已使用的项目。类型为「剧情章节」的分类，其文章会显示在「主线与档案」页（依分类分组，可用来区分主线与支线），不会出现在「文章与刊物」。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><select class="roleSelect" data-topic-role="'+esc(t)+'" aria-label="'+esc(t)+' 的类型">'+roleOptions(categoryRole(t))+'</select><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
+function topicManager(){return '<section class="section box"><div class="eyebrow">CATEGORY MANAGEMENT</div><h2>分类管理</h2><form class="categoryManagerForm" data-topic-create><label class="field">新增分类<input name="name" required maxlength="30" placeholder="例如：校园活动"></label><label class="field">分类类型<select name="role">'+roleOptions('article')+'</select></label><button class="primary">建立分类</button></form><p class="muted">分类可用于文章、校内刊物与问答。「人物研究」类型的文章会显示在人物故事页。改名会同步更新已使用的项目。类型为「剧情章节」的分类，其文章会显示在「主线与档案」页（依分类分组，可用来区分主线与支线），不会出现在「文章与刊物」。</p>'+topicList().map(t=>'<div class="adminLine"><span>'+esc(t)+'</span><select class="roleSelect" data-topic-role="'+esc(t)+'" aria-label="'+esc(t)+' 的类型">'+roleOptions(categoryRole(t))+'</select><div class="actions"><button class="secondary" data-topic-rename="'+esc(t)+'">改名</button><button class="secondary" data-topic-remove="'+esc(t)+'">移除</button></div></div>').join('')+'</section>'}
 const adminTopicBase=admin;admin=function(){return adminTopicBase()+topicManager()};
 /* ▼【文案：文章与刊物页】 */
 const forumTopicBase=forumPage;forumPage=function(){let h=forumTopicBase();return h.replace('<div class="feedTools">','<div class="categoryTools"><label>浏览分类 <select id="feedCategory" aria-label="依分类筛选"><option value="*">全部分类</option><option value="" '+(feedCategory===''&&feedCategoryChosen?'selected':'')+'>未分类</option>'+topicList().map(t=>'<option value="'+esc(t)+'" '+(feedCategory===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label></div><div class="feedTools">').replace('<option value="*">','<option value="*" '+(!feedCategoryChosen?'selected':'')+'>')};
@@ -902,9 +669,41 @@ render();
 </script>
 <script>
 (function(){
+  function report(form,message){
+    const line=form?.querySelector('[data-admin-nick-trigger]');
+    if(line)line.textContent=message+'（'+new Date().toLocaleTimeString()+'）';
+  }
+  window.addEventListener('click',function(e){
+    const button=e.target?.closest?.('button[type="submit"]');
+    const form=button?.closest('form[data-admin-nick]');
+    if(form)report(form,'已点击储存，等待表单送出');
+  },true);
+  window.addEventListener('submit',function(e){
+    const form=e.target;
+    if(form?.matches?.('form[data-admin-nick]')){
+      e.preventDefault();
+      report(form,'昵称储存表单已触发');
+    }
+  },true);
+})();
+</script>
+<script>
+(function(){
 const API=window.MBTI;let ROLE={role:'visitor'},LOADING=true,PENDING=[],CODES=[],AV={};
+let ADMIN_DISPLAY_OVERRIDE=null,ADMIN_NICK_SAVING=false;
+function adminNameFromRole(role=ROLE){
+  const n=role?.nickname??role?.nick??role?.admin_nickname;
+  return typeof n==='string'?n:'';
+}
+function adminDisplayName(){return ADMIN_DISPLAY_OVERRIDE!==null?ADMIN_DISPLAY_OVERRIDE:adminNameFromRole()}
+function updateAdminNameDisplay(){
+  if(ROLE.role!=='admin')return;
+  nickname=dispName();
+  const profile=document.querySelector('#profile');
+  if(profile)profile.textContent=adminDisplayName()||'管理员';
+}
 /* ▼⚠【勿改】管理员称号「档案员」｜「（档案员）」是自动加在管理员昵称后面的标记。数据库有规则禁止一般用户昵称含「档案员」「管理员」，若要换这个词，请连同数据库规则一起改（告诉我即可）。 */
-const dispName=()=>ROLE.role==='admin'?(ROLE.nickname?ROLE.nickname+'（档案员）':'档案员'):nickname;
+const dispName=()=>ROLE.role==='admin'?(adminDisplayName()?adminDisplayName()+'（档案员）':'档案员'):nickname;
 const U={},N=new Map();let seq=1000000;
 const num=u=>{if(!N.has(u)){N.set(u,++seq);U[seq]=u}return N.get(u)};
 const day=t=>(t||'').slice(0,10),ART={notice:0,character:1,story:2,publication:3,discussion:1,article:3};
@@ -941,9 +740,9 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜读者"></label><button class="primary">储存</button><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-trigger role="status" aria-live="polite">等待点击储存（提示 v3）</p><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
-const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())+imageSection()};
+const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
 const baseRender=render;render=function(){
 /* ▼【文案：其他界面文字】 */
   if(LOADING){content.innerHTML='<p class="muted">载入中…</p>';return}
@@ -974,11 +773,6 @@ async function compress(file,o={}){
   while(blob.size>900*1024&&q>.4){q-=.1;blob=await enc(type,q)}
   return blob}
 const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]||null);i.click()});
-/* ▼【文案：后台・图片管理】 */
-const IMG_BASE='https://inofbreplhycibpmmokz.supabase.co/storage/v1/object/public/images/';
-function imageSection(){return '<section class="section box"><div class="eyebrow">STORAGE</div><h2>图片管理</h2><p class="muted">找出已经没有任何内容在使用的图片（例如已删除的贴文、被退回的投稿、放弃投稿的上传）。上传不满 1 小时的图片不会列出，避免误删编辑中的内容。</p><button class="secondary" data-scan-images="1">检查未使用的图片</button><div id="imageCleaner"></div></section>'}
-/* ▼【文案：后台・图片管理】 */
-async function scanImages(){const box=document.querySelector('#imageCleaner');if(!box)return;box.innerHTML='<p class="muted">检查中…</p>';const rows=await API.unusedImages(),kb=b=>Math.max(1,Math.round(b/1024));if(!rows.length){box.innerHTML='<p class="muted">没有未使用的图片。</p>';return}box.innerHTML='<div class="adminLine"><label><input type="checkbox" id="imgAll" checked> 全选（共 '+rows.length+' 张，约 '+kb(rows.reduce((s,r)=>s+r.bytes,0))+' KB）</label><div class="actions"><button class="secondary" data-delete-images="1">删除所选图片</button></div></div>'+rows.map(r=>'<label class="adminLine" style="gap:10px"><input type="checkbox" data-img="'+esc(r.name)+'" checked><img src="'+esc(IMG_BASE+r.name)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none"><span style="flex:1;min-width:0;word-break:break-all">'+esc(r.name)+'<br><small>'+kb(r.bytes)+' KB · '+day(r.created_at)+'</small></span></label>').join('')}
 function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;[...s.options].forEach(o=>{if(o.value&&['story','notice','character'].includes(categoryRole(o.value)))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
 function decorate(root){
   const adm=ROLE.role==='admin',gst=ROLE.role==='guest';if(!adm&&!gst)return;
@@ -1009,11 +803,14 @@ const basePortrait=portrait;portrait=function(t){if(!types.length)return '';if(!
 let sched=false;new MutationObserver(()=>{if(sched)return;sched=true;requestAnimationFrame(()=>{sched=false;hydrate(document.body);decorate(document.body);restrictCats(document.body)})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const i=e.target;if(i.classList?.contains('contentImg'))i.classList.toggle('big')});
 async function load(){
-  ROLE=await API.role();IS_ADMIN=ROLE.role==='admin';
+  ROLE=await API.role();
+  if(ROLE.role!=='admin')ADMIN_DISPLAY_OVERRIDE=null;
+  else if(ADMIN_DISPLAY_OVERRIDE!==null&&adminNameFromRole()===ADMIN_DISPLAY_OVERRIDE)ADMIN_DISPLAY_OVERRIDE=null;
+  IS_ADMIN=ROLE.role==='admin';
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
-  PROF=chars;factionDataAvailable=ROLE.role!=='visitor';const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
+  PROF=chars;const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
   data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),
     comments:comments.map(c=>({id:num(c.id),postId:c.parentId?num(c.parentId):c.postId,author:c.author,content:c.content,date:c.date})),
     questions:questions.map(q=>({...q,id:num(q.id),answers:q.answers.map(a=>({...a,id:num(a.id)}))})),
@@ -1030,7 +827,7 @@ async function load(){
   const isA=ROLE.role==='admin',an=document.querySelector('#adminNav').closest('nav');
   an.style.display=isA?'':'none';an.previousElementSibling.style.display=isA?'':'none';
 /* ▼【文案：其他界面文字】 */
-  document.querySelector('#profile').textContent=isA?(ROLE.nickname||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
+  document.querySelector('#profile').textContent=isA?(adminDisplayName()||'管理员'):ROLE.role==='guest'?nickname:'登录入口';
 }
 async function refresh(msg){await load();render();if(msg)toast(msg)}
 document.querySelector('#profile').onclick=()=>{
@@ -1038,51 +835,7 @@ document.querySelector('#profile').onclick=()=>{
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
   modal('目前身分','<p>'+(ROLE.role==='admin'?'管理员：'+esc(dispName()):'一般用户：'+esc(nickname))+'</p><div class="actions"><button class="primary" id="logoutBtn" type="button">登出</button><button class="secondary" type="button" onclick="'+goLogin+'">切换身分</button></div>')};
 
-
-function adminAnswerList(){
-  const answers=data.questions.flatMap(q=>q.answers.map(a=>({...a,questionTitle:q.title})));
-  return '<section class="section box"><h2>回答管理</h2>'+(answers.length?answers.map(a=>
-    '<div class="adminLine"><span><b>'+esc(a.questionTitle)+'</b><br>'+esc(a.author)+' · '+esc(a.content.slice(0,100))+'</span><button class="secondary" data-admin-answer-edit="'+a.id+'">修改回答</button></div>'
-  ).join(''):'<p class="muted">目前没有回答。</p>')+'</section>';
-}
-const answerAdminBase=admin;
-admin=function(){return answerAdminBase()+(ROLE.role==='admin'?adminAnswerList()+adminCommentList():'')};
-function adminCommentList(){
-  const list=data.comments.filter(c=>U[c.id]);
-  return '<section class="section box"><h2>留言管理</h2>'+(list.length?list.map(c=>
-    '<div class="adminLine"><span><b>'+esc(c.author)+'</b><br>'+esc(c.content.slice(0,100))+'</span><button class="secondary" data-admin-comment-edit="'+c.id+'">修改留言</button></div>'
-  ).join(''):'<p class="muted">目前没有留言。</p>')+'</section>';
-}
-function openAdminComment(id){
-  const c=data.comments.find(c=>c.id===id);if(!c)return;
-  modal('修改留言','<form data-admin-answer-form="'+id+'"><label class="field">留言内容<textarea name="content" required maxlength="2000">'+esc(c.content)+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-answer-status></p></form>');
-}
-function openAdminAnswer(id){
-  const a=data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
-  if(!a)return;
-  modal('修改回答','<form data-admin-answer-form="'+id+'"><label class="field">回答内容<textarea name="content" required maxlength="2000">'+esc(a.content)+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-answer-status></p></form>');
-}
- function openAdminOwnItem(x){
-  modal('修改投稿','<form data-admin-own-form="'+x.id+'"><label class="field">标题<input name="title" required maxlength="80" value="'+esc(x.title||'')+'"></label><label class="field">内容<textarea name="content" required maxlength="20000">'+esc(x.content||'')+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-own-status></p></form>');
-}
 on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(ROLE.role==='admin'&&d.ownEdit!==undefined){
-    const x=findPublished(Number(d.ownEdit));
-    if(x&&['question','publication'].includes(x.kind)){
-      stop(e);openAdminOwnItem(x);return;
-    }
-  }
-
-  if(ROLE.role==='admin'&&(d.adminCommentEdit!==undefined||d.ownEdit!==undefined)){
-    const id=Number(d.adminCommentEdit??d.ownEdit);
-    if(data.comments.some(c=>c.id===id)){stop(e);openAdminComment(id);return}
-  }
-  if(ROLE.role==='admin'&&(d.adminAnswerEdit!==undefined||d.ownEdit!==undefined)){
-    const id=Number(d.adminAnswerEdit??d.ownEdit);
-    const a=data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
-    if(a){stop(e);openAdminAnswer(id);return}
-  }
-
   try{
 /* ▼【文案：其他界面文字】 */
     if(d.confirmdelete){stop(e);const id=Number(d.confirmdelete);if(U[id])await API.deleteItem(U[id]);else await API.deletePost(id);dialog.close();await refresh('文章已删除')}
@@ -1096,9 +849,6 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
     else if(d.reviewApprove||d.reviewReject){stop(e);const id=Number(d.reviewApprove||d.reviewReject),ap=!!d.reviewApprove,x=PENDING.find(p=>p.id===id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       if(x.targetId)await API.reviewEdit(U[id],ap);else await API.review(U[id],ap);await refresh(ap?'已通过审核':'已退回投稿')}
-    else if(d.scanImages){stop(e);await scanImages()}
-    /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-    else if(d.deleteImages){stop(e);const names=[...document.querySelectorAll('#imageCleaner [data-img]:checked')].map(x=>x.dataset.img);if(!names.length){toast('请先勾选要删除的图片');return}if(!confirm('确定删除选取的 '+names.length+' 张图片？删除后无法还原。'))return;await API.deleteImages(names);await scanImages();toast('已删除 '+names.length+' 张图片')}
     else if(d.newChar){stop(e);characterEditor()}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(d.deleteChar){stop(e);const t=d.deleteChar;if(!confirm('删除人物「'+cname(t)+'」？它的背景、头像与所有关系线也会一起移除。'))return;await API.deleteCharacter(t);await refresh('人物已删除')}
@@ -1119,67 +869,54 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
-  if(d.adminOwnForm!==undefined&&ROLE.role==='admin'){
-    stop(e);
-    const id=Number(d.adminOwnForm),x=findPublished(id),button=f.querySelector('button'),status=f.querySelector('[data-own-status]');
-    if(!x||!U[id]||button?.disabled)return;
-    const v=Object.fromEntries(new FormData(f));
-    if(button)button.disabled=true;
-    if(status)status.textContent='正在储存…';
-    try{
-      await API.updateItem(U[id],{title:v.title,content:v.content,tags:x.tags??[],category:x.category??''});
-      dialog.close();await refresh('投稿已更新');
-    }catch(err){if(status)status.textContent=err.message||'储存失败，请稍后再试。';toast(err.message||'储存失败')}
-    finally{if(button)button.disabled=false}
-    return;
-  }
-
-  if(d.adminAnswerForm!==undefined&&ROLE.role==='admin'){
-    stop(e);
-    const id=Number(d.adminAnswerForm),comment=data.comments.find(c=>c.id===id),a=comment||data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
-    const button=f.querySelector('button'),status=f.querySelector('[data-answer-status]');
-    if(!a||!U[id]||button?.disabled)return;
-    const content=new FormData(f).get('content');
-    if(button)button.disabled=true;
-    if(status)status.textContent='正在储存…';
-    try{
-      await API.updateItem(U[id],{content,title:a.title??null,tags:a.tags??[],category:a.category??''});
-      dialog.close();await refresh(comment?'留言已更新':'回答已更新');
-    }catch(err){if(status)status.textContent=err.message||'储存失败，请稍后再试。';toast(err.message||'储存失败')}
-    finally{if(button)button.disabled=false}
-    return;
-  }
-
-  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-faction-form],[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form],[data-admin-nick]'))return;
+  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-admin-nick],[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
 /* ▼【文案：其他界面文字】 */
-    if(f.matches('[data-admin-nick]')){
-      stop(e);
-      const button=f.querySelector('button'),status=f.querySelector('[data-admin-nick-status]');
-      if(button?.disabled)return;
+    if(f.matches('[data-admin-nick]')){stop(e);
+      if(ADMIN_NICK_SAVING)return;
+      const submitted=(v.nick||'').trim(),previous=ADMIN_DISPLAY_OVERRIDE;
+      const button=f.querySelector('button[type="submit"]'),status=f.querySelector('[data-admin-nick-status]');
+      const message=t=>{if(status)status.textContent=t};
+      ADMIN_NICK_SAVING=true;
       if(button)button.disabled=true;
-      if(status)status.textContent='正在储存昵称…';
+      ADMIN_DISPLAY_OVERRIDE=submitted;
+      updateAdminNameDisplay();
+      message('昵称已显示，正在储存…');
       try{
-        await API.setAdminNickname(v.nick||'');
-        await refresh('昵称已更新');
-        const current=document.querySelector('[data-admin-nick-status]');
-        if(current)current.textContent='昵称已更新。';
-      }catch(err){if(status)status.textContent='储存失败：'+(err.message||'请稍后再试');throw err}
-      finally{if(button)button.disabled=false}
+        try{await API.setAdminNickname(submitted)}
+        catch(err){
+          ADMIN_DISPLAY_OVERRIDE=previous;
+          updateAdminNameDisplay();
+          message('储存失败，已恢复原本的显示名称。');
+          throw err;
+        }
+        try{
+          const role=await API.role();
+          if(role?.role==='admin'&&adminNameFromRole(role)===submitted&&
+             [role.nickname,role.nick,role.admin_nickname].some(n=>typeof n==='string')){
+            ROLE.nickname=submitted;
+            ADMIN_DISPLAY_OVERRIDE=null;
+            message('昵称已储存。');
+            toast('昵称已更新');
+          }else{
+            message('昵称已显示，资料库尚未确认储存。重新载入后可能恢复原名。');
+            toast('资料库尚未确认昵称储存结果');
+          }
+        }catch(err){
+          message('昵称已显示，暂时无法确认储存结果。重新载入后可能恢复原名。');
+          toast('暂时无法确认昵称储存结果');
+        }
+      }finally{
+        ADMIN_NICK_SAVING=false;
+        if(button)button.disabled=false;
+      }
     }
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
 /* ▼【文案：其他界面文字】 */
-    else if(f.matches('[data-faction-form]')){stop(e);
-      const original=cleanFaction(d.factionOriginal),name=cleanFaction(v.name);
-      if(!name||!factionNames().includes(original)){toast('请填写有效的势力名称');return}
-      if(name!==original&&factionNames().includes(name)){toast('此势力名称已存在');return}
-      await API.saveFaction(original,name,(v.description||'').trim());
-      dialog.close();await refresh('势力资料已储存');
-    }
-    else if(d.form==='character'){stop(e);const id=d.id||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));await API.saveCharacter({id,name:v.name,mbti:v.mbti,bio:v.bio,relations:v.relations,faction:cleanFaction(v.faction),factionDescription:factionDescription(v.faction),sort:CH[id]?CH[id].sort:(Math.max(0,...Object.values(CH).map(c=>c.sort))+1)});if(v.avatar!==undefined)await API.saveAvatar(id,v.avatar||null);dialog.close();await refresh(d.id?'人物设定已储存':'人物已新增')}
+    else if(d.form==='character'){stop(e);const id=d.id||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));await API.saveCharacter({id,name:v.name,mbti:v.mbti,bio:v.bio,relations:v.relations,sort:CH[id]?CH[id].sort:(Math.max(0,...Object.values(CH).map(c=>c.sort))+1)});if(v.avatar!==undefined)await API.saveAvatar(id,v.avatar||null);dialog.close();await refresh(d.id?'人物设定已储存':'人物已新增')}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-graph-form]')){stop(e);if(v.a===v.b){toast('请选择两位不同人物');return}
       const old=edges().find(x=>(x.a===v.a&&x.b===v.b)||(x.a===v.b&&x.b===v.a));
@@ -1216,7 +953,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(f.matches('[data-tag-create]')){stop(e);const t=parseTags(v.tag)[0];if(!t){toast('请输入有效标签');return}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-      if(tagCatalog(true).some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
+      if(tagCatalog(true,'all').some(x=>x.toLowerCase()===t.toLowerCase())){toast('此标签已存在');return}await API.saveTag(t);await refresh('标签已建立')}
     else if(f.matches('[data-topic-create],[data-topic-rename]')){stop(e);const rename=f.hasAttribute('data-topic-rename'),old=rename?d.topicRename:'',n=validTopic(v.name,old);if(!n)return;
       if(rename){if(n!==old){await API.renameTopic(old,n);if(feedCategory===old)feedCategory=n}dialog.close()}else await API.saveTopic(n,v.role||'article');
 /* ▼【文案：其他界面文字】 */
@@ -1225,12 +962,175 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   }catch(err){toast(err.message||'操作失败')}});
 
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-on('change',async e=>{const s=e.target;if(s.id==='imgAll'){document.querySelectorAll('#imageCleaner [data-img]').forEach(x=>{x.checked=s.checked});return}if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
+on('change',async e=>{const s=e.target;if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LOADING&&!dialog.open&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))refresh().catch(()=>{})});
 render();
 /* ▼【文案：其他界面文字】 */
 load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.innerHTML='<div class="empty">无法连线到数据库，请稍后再试。<br><small>'+esc(err.message)+'</small></div>'});
 })();
 </script>
-<script>(function(){const previousAdmin=admin;admin=function(){return previousAdmin()+factionManager()};})();</script>
+<style>
+.csHero{border:1px solid #59476b;border-radius:15px;padding:clamp(18px,3vw,32px);margin-bottom:18px;background:radial-gradient(ellipse at 90% 0%,#493354,#251d30 70%)}
+.csHero h1,.csReader h1{font:600 clamp(29px,4vw,43px)/1.3 var(--serif);margin:5px 0 8px;color:var(--text)}
+.csHero p{color:var(--muted);margin:0 0 12px}
+.csTools,.csTags,.csMeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.csTags{margin:10px 0 17px}
+.csGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:15px}
+.csCard{display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;overflow:hidden;border:1px solid #584660;border-radius:12px;background:linear-gradient(135deg,#302538,#201c2b);color:var(--text)}
+.csCard:hover,.csCard:focus-visible{border-color:var(--gold)}
+.csCover{display:block;height:125px;overflow:hidden;background:#302439}
+.csCover svg{width:100%;height:100%;display:block;object-fit:cover}
+.csCardBody{display:block;padding:14px 16px 16px}
+.csCardBody strong{display:block;font:600 21px/1.4 var(--serif);margin:4px 0 6px;color:var(--text)}
+.csSummary{display:block;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.csMeta{font-size:12px;color:var(--muted);margin:7px 0}
+.csReader{max-width:850px;margin:0 auto}
+.csPaper{border:1px solid #59495b;border-radius:14px;padding:clamp(17px,3vw,30px);margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff02 0px,#ffffff02 1px,transparent 1px,transparent 5px),linear-gradient(125deg,#2c2332,#211c29)}
+.csPaper .articleBody{border-top:1px solid #504050;padding-top:17px}
+.csReader .storyComments{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.csReader summary{cursor:pointer;color:var(--gold)}
+.csEmpty{border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted)}
+@media(max-width:600px){.csCover{height:105px}.csCardBody{padding:12px}.csHero{padding:17px}}
+</style>
+<script>
+(function(){
+  pageNames.characterStories='人物故事';
+  pageNames.characterStory='人物故事';
+  let storyTag='';
+  const navAnchor=document.querySelector('#nav [data-page="characters"]');
+  navAnchor?.insertAdjacentHTML('afterend','<button data-page="characterStories">'+icon('book')+' 人物故事</button>');
+
+  function stories(){
+    return data.posts.filter(isCharacterStory).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  }
+  function storyCard(p){
+    const tags=recordTags(p);
+    return '<button type="button" class="csCard" data-character-story-open="'+Number(p.id)+'">'+
+      '<span class="csCover">'+cover(p.kind||1)+'</span><span class="csCardBody">'+
+      '<span class="eyebrow">CHARACTER STORY</span><strong>'+esc(p.title)+'</strong>'+
+      '<span class="csSummary">'+esc(p.summary||String(p.content||'').slice(0,110))+'</span>'+
+      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+'</span>'+
+      (tags.length?'<span class="csMeta">'+tags.map(t=>'#'+esc(t)).join(' · ')+'</span>':'')+
+      '</span></button>';
+  }
+  function storyIndex(){
+    const all=stories(),tags=parseTagsWide(all.flatMap(recordTags));
+    if(storyTag&&!tags.some(t=>t.toLowerCase()===storyTag.toLowerCase()))storyTag='';
+    const shown=storyTag?all.filter(p=>recordTags(p).some(t=>t.toLowerCase()===storyTag.toLowerCase())):all;
+    return '<section class="csHero"><div class="eyebrow">CHARACTER STORIES</div><h1>人物故事</h1>'+
+      '<p>阅读角色的独立篇章，循着人物与故事标签探索。</p><div class="csTools">'+
+      (IS_ADMIN?'<button class="primary" type="button" data-character-story-new>新增人物故事</button>':'')+
+      '<button class="secondary" data-page="characters">人物图鉴</button></div></section>'+
+      '<div class="sectionHead"><h2>故事篇章</h2><span class="muted">'+shown.length+' 篇</span></div>'+
+      (tags.length?'<div class="csTags"><button class="chip '+(!storyTag?'active':'')+'" data-character-story-tag="">全部</button>'+
+        tags.map(t=>'<button class="hashPill '+(storyTag===t?'selected':'')+'" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>':'')+
+      (shown.length?'<div class="csGrid">'+shown.map(storyCard).join('')+'</div>':
+        '<div class="csEmpty">'+(storyTag?'没有符合此标签的故事。':'还没有人物故事。')+'</div>');
+  }
+  function storyReader(){
+    const p=stories().find(x=>x.id===selected);
+    if(!p)return '<div class="csEmpty">找不到这篇人物故事。 <button class="linkbtn" data-page="characterStories">返回故事列表</button></div>';
+    const comments=data.comments.filter(c=>c.postId===p.id);
+    return '<div class="csReader"><button class="linkbtn" data-page="characterStories">← 返回人物故事</button>'+
+      '<article class="csPaper"><div class="eyebrow">CHARACTER STORY · '+esc(String(p.date||'').slice(0,10))+'</div>'+
+      '<h1>'+esc(p.title)+'</h1><div class="csTags">'+recordTags(p).map(t=>
+        '<button class="hashPill" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>'+
+      (IS_ADMIN?'<div class="csTools"><button class="secondary" data-character-story-edit="'+Number(p.id)+'">编辑故事</button></div>':'')+
+      '<div class="articleBody">'+esc(p.content)+'</div>'+
+      '<details class="storyComments"><summary>读者留言 · '+comments.length+'</summary>'+
+      commentList(comments)+commentForm('comment',p.id)+'</details></article></div>';
+  }
+  async function openEditor(id){
+    if(!IS_ADMIN)return;
+    try{
+      let p=id?data.posts.find(x=>x.id===id&&isCharacterStory(x)):null;
+      if(id&&!p){toast('找不到这篇人物故事');return}
+      let category=p?.category||defaultCategory('character');
+      if(!category){
+        const name='人物故事';
+        if(topicList().includes(name)){toast('请先在分类管理中将「人物故事」设为人物研究类型。');return}
+        await window.MBTI.saveTopic(name,'character');
+        data.topicCategories.push(name);
+        data.categoryRoles={...data.categoryRoles,[name]:'character'};
+        category=name;
+      }
+      editPost(id);
+      const form=document.querySelector('#dialogBody form[data-form="post"]');
+      const select=form?.querySelector('select[name="category"]');
+      if(select){
+        Array.from(select.options).forEach(o=>{if(categoryRole(o.value)!=='character')o.remove()});
+        select.value=category;
+      }
+      if(!id){
+        const tagEditor=form?.querySelector('.tagEditor');
+        if(tagEditor)tagEditor.outerHTML=tagEditorHtml([],'characters');
+      }
+    }catch(err){toast(err.message||'无法开启故事编辑器')}
+  }
+  const previousAdmin=admin;
+  admin=function(){
+    return previousAdmin().replace('<h1 class="pageTitle">编辑面板</h1>',
+      '<h1 class="pageTitle">编辑面板</h1><div class="csTools" style="margin-bottom:14px">'+
+      '<button class="primary" type="button" data-character-story-new>新增人物故事</button>'+
+      '<button class="secondary" data-page="characterStories">查看人物故事</button></div>');
+  };
+  const previousRender=render;
+  render=function(){
+    if(page!=='characterStories'&&page!=='characterStory'){
+      previousRender();
+      if(page==='characters'){
+        const header=content.querySelector('.unifiedHeader');
+        header?.insertAdjacentHTML('afterend','<div class="csTools" style="margin-bottom:12px"><button class="secondary" data-page="characterStories">浏览人物故事 →</button></div>');
+      }
+      return;
+    }
+    document.querySelector('#crumb').textContent='／ 人物故事';
+    document.querySelectorAll('[data-page]').forEach(b=>{
+      b.classList.toggle('active',b.dataset.page==='characterStories');
+      if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.page==='characterStories'?'page':'false');
+    });
+    content.innerHTML=page==='characterStories'?storyIndex():storyReader();
+  };
+  function routeFromHash(){
+    if(location.hash==='#character-stories')return {page:'characterStories',id:null};
+    const m=/^#character-story\/(\d+)$/.exec(location.hash);
+    return m?{page:'characterStory',id:Number(m[1])}:null;
+  }
+  const previousNavigate=navigate;
+  navigate=function(p,id=null){
+    const hash=p==='characterStories'?'#character-stories':p==='characterStory'?'#character-story/'+Number(id):'';
+    if(hash){
+      if(!routeFromHash())history.replaceState({...history.state,mbtiReturnPage:page,mbtiReturnId:selected},'',location.href);
+      if(location.hash!==hash)history.pushState({mbtiCharacterStory:true},'',hash);
+    }else if(routeFromHash()){
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+    return previousNavigate(p,id);
+  };
+  function restoreRoute(){
+    const route=routeFromHash();
+    if(route){
+      if(page!==route.page||selected!==route.id)previousNavigate(route.page,route.id);
+    }else if(page==='characterStories'||page==='characterStory'){
+      const p=history.state?.mbtiReturnPage;
+      previousNavigate(p&&p!=='characterStories'&&p!=='characterStory'?p:'characters',history.state?.mbtiReturnId??null);
+    }
+  }
+  window.addEventListener('popstate',restoreRoute);
+  window.addEventListener('hashchange',restoreRoute);
+  window.addEventListener('click',e=>{
+    const b=e.target.closest?.('button');if(!b)return;
+    const d=b.dataset;
+    if(d.characterStoryNew!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor()}
+    else if(d.characterStoryEdit!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor(Number(d.characterStoryEdit))}
+    else if(d.characterStoryOpen!==undefined){e.preventDefault();e.stopImmediatePropagation();navigate('characterStory',Number(d.characterStoryOpen))}
+    else if(d.characterStoryTag!==undefined){
+      e.preventDefault();e.stopImmediatePropagation();storyTag=d.characterStoryTag;
+      if(page==='characterStories')render();else navigate('characterStories');
+    }
+  },true);
+  if(routeFromHash())restoreRoute();
+})();
+</script>
+
 </body></html>
