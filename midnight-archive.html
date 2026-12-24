@@ -525,7 +525,7 @@ if(x?.kind==='publication'){let f=document.querySelector('#dialogBody form');if(
 };
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b?.dataset.publicationNew){e.stopImmediatePropagation();publicationForm()}},true);
 document.addEventListener('submit',e=>{
-let f=e.target;if(!f.matches('[data-publication-form],[data-admin-nick]'))return;e.preventDefault();e.stopImmediatePropagation();
+let f=e.target;if(!f.matches('[data-publication-form]'))return;e.preventDefault();e.stopImmediatePropagation();
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 let v=Object.fromEntries(new FormData(f));nickname=v.author.trim();submitForReview('publication',v);dialog.close();render();toast('刊物已送审，可至「我的投稿」查看');
 },true);
@@ -694,7 +694,7 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<p class="muted">台湾时间午夜自动失效，00:00 会自动产生新的一组。</p><button class="secondary" data-rotate-code="1">撤销今日验证码并产生新的</button></section>'+
 /* ▼【文案：后台・今日验证码与我的昵称】 */
-    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜读者"></label><button class="primary">储存</button></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
+    '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(ROLE.nickname||'')+'" placeholder="例如：夜读者"></label><button class="primary">储存</button><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
 const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())+imageSection()};
 const baseRender=render;render=function(){
@@ -828,11 +828,24 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
-  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form]'))return;
+  if(d.form===undefined&&d.ownForm===undefined&&!f.matches('[data-graph-form],[data-archive-form],[data-story-links],[data-tag-create],[data-topic-create],[data-topic-rename],[data-publication-form],[data-admin-nick]'))return;
   const v=Object.fromEntries(new FormData(f)),tg=v.tags!==undefined?parseTags(v.tags):undefined;
   try{
 /* ▼【文案：其他界面文字】 */
-    if(f.matches('[data-admin-nick]')){stop(e);await API.setAdminNickname(v.nick||'');await refresh('昵称已更新')}
+    if(f.matches('[data-admin-nick]')){
+      stop(e);
+      const button=f.querySelector('button'),status=f.querySelector('[data-admin-nick-status]');
+      if(button?.disabled)return;
+      if(button)button.disabled=true;
+      if(status)status.textContent='正在储存昵称…';
+      try{
+        await API.setAdminNickname(v.nick||'');
+        await refresh('昵称已更新');
+        const current=document.querySelector('[data-admin-nick-status]');
+        if(current)current.textContent='昵称已更新。';
+      }catch(err){if(status)status.textContent='储存失败：'+(err.message||'请稍后再试');throw err}
+      finally{if(button)button.disabled=false}
+    }
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
