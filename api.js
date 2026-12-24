@@ -65,13 +65,15 @@ window.MBTI = {
 
   // ---- 人物设定（登录后才读得到，伺服器端把关）----
   async characters() {                                                 // 人物背景与关系（登录后才读得到）
-    const map = {}; ok(await sb.from('character_profiles').select('*')).forEach(c => { map[c.id] = { bio: c.bio, relations: c.relations }; }); return map;
+    const map = {}; ok(await sb.from('character_profiles').select('*')).forEach(c => { map[c.id] = { bio: c.bio, relations: c.relations, faction: c.faction || '', faction_description: c.faction_description || '' }; }); return map;
   },
   async roster() { return ok(await sb.from('characters').select('*').order('sort').order('id')); },   // 人物名单（名称与人格，公开）
   async saveCharacter(c) {
     ok(await sb.from('characters').upsert({ id: c.id, name: c.name, mbti: c.mbti, sort: c.sort }));
-    ok(await sb.from('character_profiles').upsert({ id: c.id, bio: c.bio || '', relations: c.relations || '', updated_at: new Date().toISOString() }));
+    ok(await sb.from('character_profiles').upsert({ id: c.id, bio: c.bio || '', relations: c.relations || '', faction: c.faction || '', faction_description: c.factionDescription || '', updated_at: new Date().toISOString() }));
   },
+  saveFaction: async (original, name, description) => ok(await sb.from('character_profiles')
+    .update({ faction: name, faction_description: description }).eq('faction', original)),
   deleteCharacter: async id => ok(await sb.from('characters').delete().eq('id', id)),
 
 
