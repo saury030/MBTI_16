@@ -1062,7 +1062,17 @@ function openAdminAnswer(id){
   if(!a)return;
   modal('修改回答','<form data-admin-answer-form="'+id+'"><label class="field">回答内容<textarea name="content" required maxlength="2000">'+esc(a.content)+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-answer-status></p></form>');
 }
- on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ function openAdminOwnItem(x){
+  modal('修改投稿','<form data-admin-own-form="'+x.id+'"><label class="field">标题<input name="title" required maxlength="80" value="'+esc(x.title||'')+'"></label><label class="field">内容<textarea name="content" required maxlength="20000">'+esc(x.content||'')+'</textarea></label><button class="primary">储存修改</button><p class="muted" role="status" data-own-status></p></form>');
+}
+on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(ROLE.role==='admin'&&d.ownEdit!==undefined){
+    const x=findPublished(Number(d.ownEdit));
+    if(x&&['question','publication'].includes(x.kind)){
+      stop(e);openAdminOwnItem(x);return;
+    }
+  }
+
   if(ROLE.role==='admin'&&(d.adminCommentEdit!==undefined||d.ownEdit!==undefined)){
     const id=Number(d.adminCommentEdit??d.ownEdit);
     if(data.comments.some(c=>c.id===id)){stop(e);openAdminComment(id);return}
@@ -1109,6 +1119,21 @@ function openAdminAnswer(id){
   }catch(err){toast(err.message||'操作失败')}});
 
 on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
+  if(d.adminOwnForm!==undefined&&ROLE.role==='admin'){
+    stop(e);
+    const id=Number(d.adminOwnForm),x=findPublished(id),button=f.querySelector('button'),status=f.querySelector('[data-own-status]');
+    if(!x||!U[id]||button?.disabled)return;
+    const v=Object.fromEntries(new FormData(f));
+    if(button)button.disabled=true;
+    if(status)status.textContent='正在储存…';
+    try{
+      await API.updateItem(U[id],{title:v.title,content:v.content,tags:x.tags??[],category:x.category??''});
+      dialog.close();await refresh('投稿已更新');
+    }catch(err){if(status)status.textContent=err.message||'储存失败，请稍后再试。';toast(err.message||'储存失败')}
+    finally{if(button)button.disabled=false}
+    return;
+  }
+
   if(d.adminAnswerForm!==undefined&&ROLE.role==='admin'){
     stop(e);
     const id=Number(d.adminAnswerForm),comment=data.comments.find(c=>c.id===id),a=comment||data.questions.flatMap(q=>q.answers).find(a=>a.id===id);
