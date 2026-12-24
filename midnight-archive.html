@@ -599,7 +599,7 @@ function storyLinks(){return data.storyClues||{'3':[1,2,3]}}
 function chapterFiles(id){let ids=storyLinks()[String(id)]||[];return archiveFiles().filter(f=>ids.includes(f.id)).sort((a,b)=>Number(a.number)-Number(b.number))}
 function unifiedHeader(en,title,desc){return '<header class="unifiedHeader"><div class="eyebrow">'+en+'</div><h1>'+title+'</h1><p>'+desc+'</p></header>'}
 /* ▼【文案：人物图鉴页】 */
-function characterIntroHtml(){if(!types.includes(graphFocus))graphFocus=types[0];let c=characterRecord(graphFocus);return '<div class="portrait">'+portrait(graphFocus)+'</div><div><div class="eyebrow">CHARACTER PROFILE</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2><p>'+esc(c.bio?c.bio.slice(0,150)+(c.bio.length>150?'…':''):'选取头像查看人物介绍与直接关系。')+'</p></div>'}
+function characterIntroHtml(){if(!types.includes(graphFocus))graphFocus=types[0];let c=characterRecord(graphFocus);return '<div class="portrait">'+portrait(graphFocus)+'</div><div><div class="eyebrow">CHARACTER PROFILE</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2></div>'}
 /* ▼【文案：人物图鉴页】 */
 function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+'<section class="characterIntro" id="characterIntro">'+characterIntroHtml()+'</section>'+graph.slice(graph.indexOf('<div class="graphFactionControls"'))}
 /* ▼【文案：人物关系图】 */
