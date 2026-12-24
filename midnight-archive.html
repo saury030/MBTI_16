@@ -117,6 +117,7 @@
 @media(max-width:600px){.graphEdgeLabels span{font-size:9px;padding:1px 4px}.graphNode small.graphNodeFaction{max-width:66px;font-size:9px}}
 
 </style>
+<style>.publicationByline{font-size:.72em;font-weight:500;color:var(--muted,inherit);white-space:normal}</style>
 </head>
 <body>
 <div class="shell">
@@ -196,7 +197,12 @@ document.querySelector('#closeDialog').onclick=()=>dialog.close();
 function navigate(p,id=null){page=p;selected=id;filter='全部';document.querySelector('#sidebar').classList.remove('open');document.querySelector('#menu').setAttribute('aria-expanded','false');render();window.scrollTo({top:0,behavior:'instant'})}
 function sectionHead(en,zh,action=''){return '<div class="sectionHead"><div><div class="eyebrow">'+en+'</div><h2>'+zh+'</h2></div>'+action+'</div>'}
 /* ▼【文案：文章卡片】 */
-function card(p){return '<button class="card" data-post="'+p.id+'"><span class="cover">'+cover(p.kind||0)+'</span><span class="cardBody"><span class="tag">'+esc(p.category)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p><span class="meta"><span>'+esc(p.date)+'</span><span>◌ '+data.comments.filter(c=>c.postId===p.id).length+' 留言</span></span></span></button>'}
+function displayPostTitle(p){
+  const title=esc(p.title||''),author=String(p.author||'').trim();
+  if(!author||!(p.kindOfSubmission==='publication'||postRole(p)==='publication'))return title;
+  return title+'<span class="publicationByline"> · 投稿人：'+esc(author)+'</span>';
+}
+function card(p){return '<button class="card" data-post="'+p.id+'"><span class="cover">'+cover(p.kind||0)+'</span><span class="cardBody"><span class="tag">'+esc(p.category)+'</span><h3>'+displayPostTitle(p)+'</h3><p>'+esc(p.summary)+'</p><span class="meta"><span>'+esc(p.date)+'</span><span>◌ '+data.comments.filter(c=>c.postId===p.id).length+' 留言</span></span></span></button>'}
 /* ▼【文案：文章卡片】 */
 function cards(list){return list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<div class="empty">目前没有符合条件的文章。</div>'}
 /* ▼【文案：文章筛选标签】 */
@@ -212,7 +218,7 @@ function commentList(list){return list.length?list.map(c=>'<div class="comment">
 /* ▼【文案：留言与回答表单】 */
 function commentForm(type,id){return '<form data-form="'+type+'" data-id="'+id+'"><label class="field">昵称<input name="author" required maxlength="24" value="'+esc(nickname)+'" placeholder="输入昵称"></label><label class="field">内容<textarea name="content" required maxlength="2000" placeholder="写下你的想法…"></textarea></label><button class="primary" type="submit">送出</button></form>'}
 /* ▼【文案：文章内页】 */
-function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button><div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+'</div><h1 class="pageTitle">'+esc(p.title)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
+function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button><div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+'</div><h1 class="pageTitle">'+displayPostTitle(p)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
 const types=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
 /* ▼【文案：人物称号（每种人格的称号，新增人物时下拉选单也会显示）】 */
 const traits={INTJ:'策划者',INTP:'研究者',ENTJ:'领导者',ENTP:'辩思者',INFJ:'洞察者',INFP:'理想者',ENFJ:'引导者',ENFP:'探索者',ISTJ:'记录者',ISFJ:'守护者',ESTJ:'执行者',ESFJ:'协调者',ISTP:'技艺者',ISFP:'创作者',ESTP:'行动者',ESFP:'表演者'};
@@ -715,7 +721,7 @@ function forumEntry(x,isQuestion){
 let count=isQuestion?x.answers.length:data.comments.filter(c=>c.postId===x.id).length;
 let scope=isQuestion?'questions':'articles',action=isQuestion?'data-question':'data-post';
 /* ▼【文案：其他界面文字】 */
-return '<article class="forumEntry"><div class="eyebrow">'+(isQuestion?'QUESTION':postRole(x)==='publication'?'SCHOOL PUBLICATION':'ARTICLE')+'</div><h2><button '+action+'="'+x.id+'">'+esc(x.title)+'</button></h2><p>'+esc(x.summary||x.content.slice(0,110))+'</p>'+tagPills(recordTags(x),true,scope)+'<div class="forumMeta"><span>'+esc(x.author||'学院编辑')+'</span><span>'+esc(x.date)+'</span><span>◌ '+count+(isQuestion?' 回答':' 留言')+'</span></div></article>';
+return '<article class="forumEntry"><div class="eyebrow">'+(isQuestion?'QUESTION':postRole(x)==='publication'?'SCHOOL PUBLICATION':'ARTICLE')+'</div><h2><button '+action+'="'+x.id+'">'+(isQuestion?esc(x.title):displayPostTitle(x))+'</button></h2><p>'+esc(x.summary||x.content.slice(0,110))+'</p>'+tagPills(recordTags(x),true,scope)+'<div class="forumMeta"><span>'+esc(x.author||'学院编辑')+'</span><span>'+esc(x.date)+'</span><span>◌ '+count+(isQuestion?' 回答':' 留言')+'</span></div></article>';
 }
 function forumPage(){
 let isQ=feedView==='questions';let list=isQ?data.questions.slice():data.posts.filter(p=>!isCharacterStory(p)&&postRole(p)!=='story'&&(feedView!=='publications'||postRole(p)==='publication'));
