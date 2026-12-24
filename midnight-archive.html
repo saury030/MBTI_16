@@ -20,7 +20,7 @@
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
   ‧ ⚪旧示范资料（网站已不显示这些，可忽略）：10
-  ‧ 提示讯息与弹窗（操作后出现的讯息）：48
+  ‧ 提示讯息与弹窗（操作后出现的讯息）：49
   ‧ 文章卡片：2
   ‧ 文章筛选标签：2
   ‧ 文章列表：1
@@ -36,7 +36,6 @@
   ‧ 后台・文章编辑视窗：2
   ‧ 提问表单：2
   ‧ 后台・人物设定（新增与编辑视窗）：1
-  ‧ 人物关系图：3
   ‧ 后台・人物关系管理：1
   ‧ 后台・待审核投稿：1
   ‧ 我的投稿页：3
@@ -44,6 +43,7 @@
   ‧ 档案柜页：2
   ‧ 后台・档案柜管理：1
   ‧ 后台・档案编辑视窗：1
+  ‧ 人物关系图：1
   ‧ 主线与档案页：5
   ‧ 后台・主线线索对照：1
   ‧ 人物预设介绍（尚未填写人物背景时显示）：1
@@ -57,6 +57,7 @@
   ‧ 提示・需要登录：1
   ‧ 人物资料预设值：1
   ‧ 后台・今日验证码与我的昵称：4
+  ‧ 后台・图片管理：2
   ‧ ⚠【勿改】资料用字串：15
 ══════════════════════════════════════════════════════
 -->
@@ -689,7 +690,7 @@ let defaults={'公告':['公告','学院生活'],'人物笔记':['人物笔记']
 /* ▼⚠【勿改】资料用字串｜这里的中文是「资料用的名称」，要和数据库里已存的内容一致；乱改会让分类或筛选失效。要改请先告诉我，或连同数据库一起改。 */
 return defaults[x.category]||(Array.isArray(x.answers)?['讨论']:[]);
 }
-function isCharacterStory(p){return !!p&&!p.kindOfSubmission&&postRole(p)==='character'}
+function isCharacterStory(p){return !!p&&postRole(p)==='character'}
 function tagCatalog(all=false,scope='articles'){
 const questionTags=data.questions.flatMap(recordTags);
 const characterTags=data.posts.filter(isCharacterStory).flatMap(recordTags);
@@ -995,7 +996,7 @@ function adminTop(){
 /* ▼【文案：后台・今日验证码与我的昵称】 */
     '<section class="section box"><div class="eyebrow">MY PROFILE</div><h2>我的显示名称</h2><form data-admin-nick><label class="field">昵称<input name="nick" maxlength="20" value="'+esc(adminDisplayName())+'" placeholder="例如：夜读者"></label><button class="primary" type="submit">储存</button><p class="muted" data-admin-nick-trigger role="status" aria-live="polite">等待点击储存（提示 v3）</p><p class="muted" data-admin-nick-status role="status"></p></form><p class="muted">你发表的留言、回答与刊物会显示为「昵称（档案员）」，与一般用户区分。</p></section>'}
 /* ▼【文案：后台・编辑面板总览】 */
-const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())};
+const baseAdmin=admin;admin=function(){return baseAdmin().replace(/<p class="notice">本机展示模式[^<]*<\/p>/,'').replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+adminTop())+imageSection()};
 const baseRender=render;render=function(){
 /* ▼【文案：其他界面文字】 */
   if(LOADING){content.innerHTML='<p class="muted">载入中…</p>';return}
@@ -1026,7 +1027,12 @@ async function compress(file,o={}){
   while(blob.size>900*1024&&q>.4){q-=.1;blob=await enc(type,q)}
   return blob}
 const pickFile=()=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>r(i.files[0]||null);i.click()});
-function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;[...s.options].forEach(o=>{if(o.value&&['story','notice','character'].includes(categoryRole(o.value)))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
+/* ▼【文案：后台・图片管理】 */
+const IMG_BASE='https://inofbreplhycibpmmokz.supabase.co/storage/v1/object/public/images/';
+function imageSection(){return '<section class="section box"><div class="eyebrow">STORAGE</div><h2>图片管理</h2><p class="muted">找出已经没有任何内容在使用的图片（例如已删除的贴文、被退回的投稿、放弃投稿的上传）。上传不满 1 小时的图片不会列出，避免误删编辑中的内容。</p><button class="secondary" data-scan-images="1">检查未使用的图片</button><div id="imageCleaner"></div></section>'}
+/* ▼【文案：后台・图片管理】 */
+async function scanImages(){const box=document.querySelector('#imageCleaner');if(!box)return;box.innerHTML='<p class="muted">检查中…</p>';const rows=await API.unusedImages(),kb=b=>Math.max(1,Math.round(b/1024));if(!rows.length){box.innerHTML='<p class="muted">没有未使用的图片。</p>';return}box.innerHTML='<div class="adminLine"><label><input type="checkbox" id="imgAll" checked> 全选（共 '+rows.length+' 张，约 '+kb(rows.reduce((s,r)=>s+r.bytes,0))+' KB）</label><div class="actions"><button class="secondary" data-delete-images="1">删除所选图片</button></div></div>'+rows.map(r=>'<label class="adminLine" style="gap:10px"><input type="checkbox" data-img="'+esc(r.name)+'" checked><img src="'+esc(IMG_BASE+r.name)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none"><span style="flex:1;min-width:0;word-break:break-all">'+esc(r.name)+'<br><small>'+kb(r.bytes)+' KB · '+day(r.created_at)+'</small></span></label>').join('')}
+function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;const f=s.closest('form');let keep=false;if(f){if(f.matches('[data-publication-form]'))keep=true;else if(f.dataset.ownForm!==undefined){const id=Number(f.dataset.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);keep=!!x&&x.kind==='publication'}}[...s.options].forEach(o=>{const r=o.value?categoryRole(o.value):'';if(r==='story'||r==='notice'||(r==='character'&&!keep))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
 function decorate(root){
   const adm=ROLE.role==='admin',gst=ROLE.role==='guest';if(!adm&&!gst)return;
   root.querySelectorAll(adm?'textarea[name=content],textarea[name=bio],textarea[name=relations]':'form[data-publication-form] textarea[name=content]').forEach(t=>{
@@ -1146,6 +1152,9 @@ on('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
     else if(d.reviewApprove||d.reviewReject){stop(e);const id=Number(d.reviewApprove||d.reviewReject),ap=!!d.reviewApprove,x=PENDING.find(p=>p.id===id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
       if(x.targetId)await API.reviewEdit(U[id],ap);else await API.review(U[id],ap);await refresh(ap?'已通过审核':'已退回投稿')}
+    else if(d.scanImages){stop(e);await scanImages()}
+    /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
+    else if(d.deleteImages){stop(e);const names=[...document.querySelectorAll('#imageCleaner [data-img]:checked')].map(x=>x.dataset.img);if(!names.length){toast('请先勾选要删除的图片');return}if(!confirm('确定删除选取的 '+names.length+' 张图片？删除后无法还原。'))return;await API.deleteImages(names);await scanImages();toast('已删除 '+names.length+' 张图片')}
     else if(d.newChar){stop(e);characterEditor()}
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
     else if(d.deleteChar){stop(e);const t=d.deleteChar;if(!confirm('删除人物「'+cname(t)+'」？它的背景、头像与所有关系线也会一起移除。'))return;await API.deleteCharacter(t);await refresh('人物已删除')}
@@ -1298,7 +1307,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
   }catch(err){toast(err.message||'操作失败')}});
 
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
-on('change',async e=>{const s=e.target;if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
+on('change',async e=>{const s=e.target;if(s.id==='imgAll'){document.querySelectorAll('#imageCleaner [data-img]').forEach(x=>{x.checked=s.checked});return}if(!s.dataset||s.dataset.topicRole===undefined)return;try{await API.setTopicRole(s.dataset.topicRole,s.value);await refresh('分类类型已更新')}catch(err){toast(err.message||'操作失败')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LOADING&&!dialog.open&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))refresh().catch(()=>{})});
 render();
 /* ▼【文案：其他界面文字】 */
@@ -1345,7 +1354,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
       '<span class="csCover">'+cover(p.kind||1)+'</span><span class="csCardBody">'+
       '<span class="eyebrow">CHARACTER STORY</span><strong>'+esc(p.title)+'</strong>'+
       '<span class="csSummary">'+esc(p.summary||String(p.content||'').slice(0,110))+'</span>'+
-      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+'</span>'+
+      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+(p.author?' · 投稿人：'+esc(p.author):'')+'</span>'+
       (tags.length?'<span class="csMeta">'+tags.map(t=>'#'+esc(t)).join(' · ')+'</span>':'')+
       '</span></button>';
   }
@@ -1355,7 +1364,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
     const shown=storyTag?all.filter(p=>recordTags(p).some(t=>t.toLowerCase()===storyTag.toLowerCase())):all;
     return '<section class="csHero"><div class="eyebrow">CHARACTER STORIES</div><h1>人物故事</h1>'+
       '<p>阅读角色的独立篇章，循着人物与故事标签探索。</p><div class="csTools">'+
-      (IS_ADMIN?'<button class="primary" type="button" data-character-story-new>新增人物故事</button>':'')+
+      (IS_ADMIN?'<button class="primary" type="button" data-character-story-new>新增人物故事</button>':'<button class="primary" type="button" data-character-story-submit>投稿人物故事</button>')+
       '<button class="secondary" data-page="characters">人物图鉴</button></div></section>'+
       '<div class="sectionHead"><h2>故事篇章</h2><span class="muted">'+shown.length+' 篇</span></div>'+
       (tags.length?'<div class="csTags"><button class="chip '+(!storyTag?'active':'')+'" data-character-story-tag="">全部</button>'+
@@ -1369,7 +1378,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
     const comments=data.comments.filter(c=>c.postId===p.id);
     return '<div class="csReader"><button class="linkbtn" data-page="characterStories">← 返回人物故事</button>'+
       '<article class="csPaper"><div class="eyebrow">CHARACTER STORY · '+esc(String(p.date||'').slice(0,10))+'</div>'+
-      '<h1>'+esc(p.title)+'</h1><div class="csTags">'+recordTags(p).map(t=>
+      '<h1>'+esc(p.title)+'</h1>'+(p.author?'<div class="muted" style="margin:2px 0 8px">投稿人：<b style="color:var(--gold)">'+esc(p.author)+'</b></div>':'')+'<div class="csTags">'+recordTags(p).map(t=>
         '<button class="hashPill" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>'+
       (IS_ADMIN?'<div class="csTools"><button class="secondary" data-character-story-edit="'+Number(p.id)+'">编辑故事</button></div>':'')+
       '<div class="articleBody">'+esc(p.content)+'</div>'+
@@ -1460,6 +1469,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
     if(d.characterStoryNew!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor()}
     else if(d.characterStoryEdit!==undefined){e.preventDefault();e.stopImmediatePropagation();openEditor(Number(d.characterStoryEdit))}
     else if(d.characterStoryOpen!==undefined){e.preventDefault();e.stopImmediatePropagation();navigate('characterStory',Number(d.characterStoryOpen))}
+    else if(d.characterStorySubmit!==undefined){e.preventDefault();e.stopImmediatePropagation();publicationForm();const sel=document.querySelector('#dialogBody form[data-publication-form] select[name="category"]'),cat=defaultCategory('character');if(sel&&cat)sel.value=cat}
     else if(d.characterStoryTag!==undefined){
       e.preventDefault();e.stopImmediatePropagation();storyTag=d.characterStoryTag;
       if(page==='characterStories')render();else navigate('characterStories');
