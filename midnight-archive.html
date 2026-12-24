@@ -137,6 +137,28 @@
 .factionHint{font-size:12px;margin:0 0 10px}
 
 </style>
+<style>
+.graphFactionControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.graphFactionControls label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px}
+.graphFactionControls select{background:#211d2c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:min(240px,65vw)}
+.graphNode[hidden]{display:none!important}
+.graphNode .portrait{border-color:var(--faction-color,#8e779f)}
+.graphNode.focus .portrait{border-color:var(--gold)}
+.graphFactionLabels{position:absolute;inset:0;pointer-events:none}
+.graphFactionLabels span{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--faction-color);color:var(--faction-color);background:#211b2de8;border-radius:12px;padding:2px 7px;font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.factionInfo{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+.factionInfo h2{margin:4px 0 7px}
+.factionDescription{white-space:pre-wrap;overflow-wrap:anywhere}
+.adminLine small.factionDescription{display:block;max-height:5em;overflow:hidden;color:var(--muted);margin-top:4px}
+.factionHint{font-size:12px;margin:0 0 10px}
+.graphEdgeLabels{position:absolute;inset:0;pointer-events:none}
+.graphEdgeLabels span{position:absolute;transform:translate(-50%,-50%);color:#f0d3a0;background:#292133ed;border:1px solid #796342;border-radius:9px;padding:1px 6px;font-size:10px;line-height:1.5;max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graphEdgeLabels span.crossFaction{color:#b7e5df;border-color:#537b78}
+.graphLines line.crossFaction{stroke:#8acdc4}
+.graphNode small.graphNodeFaction{display:block;color:var(--faction-color,#b9a8c6);font-size:10px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.graphEdgeLabels span{font-size:9px;padding:1px 4px}.graphNode small.graphNodeFaction{max-width:66px;font-size:9px}}
+
+</style>
 </head>
 <body>
 <div class="shell">
@@ -362,8 +384,23 @@ function ensureGraphFaction(){
   }
   if(graphFactionFilter!=='all'&&!types.some(t=>factionKey(t)===graphFactionFilter))graphFactionFilter='all';
 }
-function graphVisibleTypes(){
+function graphFactionMembers(){
   return graphFactionFilter==='all'?types.slice():types.filter(t=>factionKey(t)===graphFactionFilter);
+}
+function graphDirectNeighbors(t=graphFocus){
+  const near=new Set();
+  edges().forEach(e=>{if(e.a===t&&types.includes(e.b))near.add(e.b);if(e.b===t&&types.includes(e.a))near.add(e.a)});
+  return near;
+}
+function graphVisibleTypes(){
+  if(!factionDataAvailable||graphFactionFilter==='all')return types.slice();
+  const members=new Set(graphFactionMembers()),near=graphDirectNeighbors();
+  return types.filter(t=>members.has(t)||t===graphFocus||near.has(t));
+}
+function graphCountText(){
+  if(graphFactionFilter==='all')return '显示 '+types.length+' 人';
+  const members=graphFactionMembers().length,total=graphVisibleTypes().length;
+  return '本组 '+members+' 人 · 跨组关系 '+Math.max(0,total-members)+' 人';
 }
 function factionField(t){
   return '<label class="field">所属势力<input name="faction" maxlength="40" list="characterFactionOptions" value="'+esc(factionName(t))+'" placeholder="选择或输入新势力"></label>'+
@@ -377,37 +414,38 @@ function graphFactionControls(){
   return '<div class="graphFactionControls"><label>势力筛选 <select id="graphFactionSelect" aria-label="势力筛选">'+
     '<option value="all" '+(graphFactionFilter==='all'?'selected':'')+'>全部势力</option>'+
     keys.map(k=>'<option value="'+esc(k)+'" '+(graphFactionFilter===k?'selected':'')+'>'+esc(factionLabel(k))+' · '+types.filter(t=>factionKey(t)===k).length+' 人</option>').join('')+
-    '</select></label><span class="muted" id="graphFactionCount">显示 '+graphVisibleTypes().length+' / '+types.length+' 人</span></div>';
+    '</select></label><span class="muted" id="graphFactionCount">'+graphCountText()+'</span></div>';
 }
 function graphPositions(){
   ensureGraphFaction();
-  const visible=graphVisibleTypes(),near=new Set();
-  edges().forEach(e=>{if(e.a===graphFocus)near.add(e.b);if(e.b===graphFocus)near.add(e.a)});
+  const visible=graphVisibleTypes(),near=graphDirectNeighbors();
   if(!visible.includes(graphFocus))graphFocus=visible[0];
   const pos={[graphFocus]:[50,48]},labels=[];
-  const others=visible.filter(t=>t!==graphFocus);
-  const groups=new Map();
-  others.forEach(t=>{const k=factionKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)});
-  if(factionDataAvailable&&graphFactionFilter==='all'&&groups.size>1){
-    const keys=[...groups.keys()].sort((a,b)=>factionLabel(a).localeCompare(factionLabel(b),'zh-Hans'));
-    const spreadX=Math.min(10,26*Math.sin(Math.PI/Math.max(3,keys.length)));
-    const spreadY=Math.min(8,21*Math.sin(Math.PI/Math.max(3,keys.length)));
-    keys.forEach((key,i)=>{
-      const a=-Math.PI/2+2*Math.PI*i/keys.length,cx=50+34*Math.cos(a),cy=48+31*Math.sin(a),members=groups.get(key);
-      members.forEach((t,j)=>{
-        const angle=j*2.3999632297,r=members.length===1?0:Math.sqrt((j+.5)/members.length);
-        pos[t]=[cx+spreadX*r*Math.cos(angle),cy+spreadY*r*Math.sin(angle)];
-      });
-      labels.push({key,x:cx,y:cy-spreadY-3});
-    });
+  const others=visible.filter(t=>t!==graphFocus),direct=others.filter(t=>near.has(t)),rest=others.filter(t=>!near.has(t));
+  function ring(list,rx,ry,offset){list.forEach((t,i)=>{
+    const a=-Math.PI/2+offset+2*Math.PI*i/list.length;
+    pos[t]=[50+rx*Math.cos(a),48+ry*Math.sin(a)];
+  })}
+  if(direct.length>8){
+    ring(direct.slice(0,8),25,26,0);
+    ring(direct.slice(8).concat(rest),42,39,Math.PI/12);
   }else{
-    const neighbors=others.filter(t=>near.has(t)),rest=others.filter(t=>!near.has(t));
-    function ring(list,rx,ry,offset){list.forEach((t,i)=>{
-      const a=-Math.PI/2+offset+2*Math.PI*i/list.length;
-      pos[t]=[50+rx*Math.cos(a),48+ry*Math.sin(a)];
-    })}
-    if(neighbors.length<=8){ring(neighbors,30,30,0);ring(rest,42,39,Math.PI/12)}
-    else{ring(neighbors.slice(0,8),27,26,0);ring(neighbors.slice(8).concat(rest),42,39,Math.PI/12)}
+    ring(direct,28,28,0);
+    const groups=new Map();
+    rest.forEach(t=>{const k=factionKey(t);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)});
+    if(factionDataAvailable&&graphFactionFilter==='all'&&groups.size>1){
+      const keys=[...groups.keys()].sort((a,b)=>factionLabel(a).localeCompare(factionLabel(b),'zh-Hans'));
+      const spreadX=Math.min(8,24*Math.sin(Math.PI/Math.max(3,keys.length)));
+      const spreadY=Math.min(6,19*Math.sin(Math.PI/Math.max(3,keys.length)));
+      keys.forEach((key,i)=>{
+        const a=-Math.PI/2+Math.PI/keys.length+2*Math.PI*i/keys.length,cx=50+38*Math.cos(a),cy=48+36*Math.sin(a),members=groups.get(key);
+        members.forEach((t,j)=>{
+          const angle=j*2.3999632297,r=members.length===1?0:Math.sqrt((j+.5)/members.length);
+          pos[t]=[cx+spreadX*r*Math.cos(angle),cy+spreadY*r*Math.sin(angle)];
+        });
+        labels.push({key,x:cx,y:cy-spreadY-3});
+      });
+    }else ring(rest,42,39,Math.PI/12);
   }
   return {pos,near,labels};
 }
@@ -415,15 +453,56 @@ function graphPage(){
   return '<div class="eyebrow">CHARACTER CONNECTIONS</div><h1 class="pageTitle">人物关系图</h1>'+
     '<p class="muted">选取头像查看直接关系，或依势力筛选人物。</p>'+graphFactionControls()+
     '<div class="graphStage" id="graphStage"><svg class="graphLines" id="graphLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>'+
-    '<div class="graphFactionLabels" id="graphFactionLabels" aria-hidden="true"></div>'+
-    types.map(t=>'<button class="graphNode" data-graph-node="'+esc(t)+'" aria-label="查看 '+esc(cname(t))+'（'+esc(lab(t))+'）的关系"><div class="portrait">'+portrait(t)+'</div><span>'+esc(cname(t).slice(0,6))+'</span><small style="display:block;font-size:10px;opacity:.7">'+esc(lab(t))+'</small></button>').join('')+
-    '</div><div id="graphDetails" class="graphInfo"></div><p class="graphLegend">金色线条代表目前选取人物的直接关系。跨势力关系可从下方清单切换查看。</p>';
+    '<div class="graphFactionLabels" id="graphFactionLabels" aria-hidden="true"></div><div class="graphEdgeLabels" id="graphEdgeLabels" aria-hidden="true"></div>'+
+    types.map(t=>'<button class="graphNode" data-graph-node="'+esc(t)+'" aria-label="查看 '+esc(cname(t))+'（'+esc(lab(t))+'）的关系"><div class="portrait">'+portrait(t)+'</div><span>'+esc(cname(t).slice(0,6))+'</span><small style="display:block;font-size:10px;opacity:.7">'+esc(lab(t))+'</small>'+
+      (factionDataAvailable&&factionName(t)?'<small class="graphNodeFaction">'+esc(factionName(t))+'</small>':'')+'</button>').join('')+
+    '</div><div id="graphDetails" class="graphInfo"></div><p class="graphLegend">金色线条为同势力关系，青色线条为跨势力关系。点选头像可切换中心人物。</p>';
 }
 function selectGraphCharacter(t){
   if(!types.includes(t))return;
   graphFocus=t;
   if(factionDataAvailable&&graphFactionFilter!=='all'&&factionKey(t)!==graphFactionFilter)graphFactionFilter=factionKey(t);
   updateGraph();
+}
+function renderGraphEdges(stage,lines,related,pos,focus){
+  if(!lines.isConnected)return;
+  const links=related.map(e=>{
+    const t=e.a===focus?e.b:e.a;
+    return {t,p:pos[t],label:e.label||'直接关系',
+      cross:!!factionName(focus)&&!!factionName(t)&&factionKey(focus)!==factionKey(t)};
+  }).filter(l=>l.p);
+  lines.innerHTML=links.map(l=>'<line '+(l.cross?'class="crossFaction" ':'')+
+    'pathLength="1" x1="50" y1="48" x2="'+l.p[0]+'" y2="'+l.p[1]+'"/>').join('');
+  const layer=stage.querySelector('#graphEdgeLabels');if(!layer)return;
+  layer.replaceChildren();
+  const bounds=stage.getBoundingClientRect(),w=bounds.width,h=bounds.height;
+  if(!w||!h)return;
+  const occupied=Object.entries(pos).map(([t,p])=>{
+    const x=p[0]*w/100,y=p[1]*h/100,r=t===focus?49:32;
+    return {left:x-r,right:x+r,top:y-r,bottom:y+r+15};
+  });
+  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  links.forEach(l=>{
+    const x1=w*.5,y1=h*.48,x2=l.p[0]*w/100,y2=l.p[1]*h/100;
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+    const labelWidth=Math.min(136,Math.max(38,Array.from(l.label).length*12+16)),labelHeight=20;
+    let spot=null;
+    for(const part of [.5,.4,.6,.3,.7]){
+      for(const offset of [0,14,-14,26,-26]){
+        const x=x1+dx*part-dy/len*offset,y=y1+dy*part+dx/len*offset;
+        const box={left:x-labelWidth/2,right:x+labelWidth/2,top:y-labelHeight/2,bottom:y+labelHeight/2};
+        if(box.left<3||box.right>w-3||box.top<3||box.bottom>h-3||occupied.some(b=>overlaps(box,b)))continue;
+        spot={x,y,box};break;
+      }
+      if(spot)break;
+    }
+    if(!spot)return;
+    occupied.push(spot.box);
+    const el=document.createElement('span');el.textContent=l.label;el.title=l.label;
+    if(l.cross)el.classList.add('crossFaction');
+    el.style.left=(spot.x/w*100)+'%';el.style.top=(spot.y/h*100)+'%';
+    layer.append(el);
+  });
 }
 function updateGraph(){
   const stage=document.querySelector('#graphStage');if(!stage||!types.length)return;
@@ -449,16 +528,13 @@ function updateGraph(){
     });
   }
   const select=document.querySelector('#graphFactionSelect');if(select)select.value=graphFactionFilter;
-  const count=document.querySelector('#graphFactionCount');if(count)count.textContent='显示 '+visible.length+' / '+types.length+' 人';
+  const count=document.querySelector('#graphFactionCount');if(count)count.textContent=graphCountText();
   const related=edges().filter(e=>(e.a===graphFocus||e.b===graphFocus)&&types.includes(e.a===graphFocus?e.b:e.a));
   const lines=document.querySelector('#graphLines');if(!lines)return;
-  lines.innerHTML='';clearTimeout(updateGraph.timer);
-  updateGraph.timer=setTimeout(()=>{
-    if(!lines.isConnected)return;
-    lines.innerHTML=related.map(e=>{
-      const t=e.a===graphFocus?e.b:e.a,p=pos[t];return p?'<line pathLength="1" x1="50" y1="48" x2="'+p[0]+'" y2="'+p[1]+'"/>':'';
-    }).join('');
-  },matchMedia('(prefers-reduced-motion: reduce)').matches?0:520);
+  lines.innerHTML='';stage.querySelector('#graphEdgeLabels')?.replaceChildren();clearTimeout(updateGraph.timer);
+  const focus=graphFocus;
+  updateGraph.timer=setTimeout(()=>renderGraphEdges(stage,lines,related,pos,focus),
+    matchMedia('(prefers-reduced-motion: reduce)').matches?0:520);
   const c=characterRecord(graphFocus),name=factionName(graphFocus),desc=factionDescription(name);
   const factionBox=!factionDataAvailable?'':('<section class="factionInfo"><div class="eyebrow">CHARACTER FACTION</div><h2>所属势力 · '+esc(name||'未分组')+'</h2>'+
     (name?'<p class="muted factionDescription">'+esc(desc||'此势力尚未填写介绍。')+'</p>'+
@@ -493,7 +569,7 @@ function factionManager(){
 document.addEventListener('change',e=>{
   if(e.target.id!=='graphFactionSelect')return;
   graphFactionFilter=e.target.value;
-  const visible=graphVisibleTypes();if(!visible.includes(graphFocus))graphFocus=visible[0];
+  const members=graphFactionMembers();if(!members.includes(graphFocus))graphFocus=members[0];
   updateGraph();
 });
 document.addEventListener('click',e=>{
@@ -502,10 +578,15 @@ document.addEventListener('click',e=>{
     e.preventDefault();e.stopImmediatePropagation();factionEditor(b.dataset.factionEdit);
   }else if(b.dataset.graphFaction!==undefined){
     e.preventDefault();e.stopImmediatePropagation();graphFactionFilter=b.dataset.graphFaction;
-    const visible=graphVisibleTypes();if(!visible.includes(graphFocus))graphFocus=visible[0];
+    const members=graphFactionMembers();if(!members.includes(graphFocus))graphFocus=members[0];
     updateGraph();
   }
 },true);
+let graphResizeTimer;
+window.addEventListener('resize',()=>{
+  if(!document.querySelector('#graphStage'))return;
+  clearTimeout(graphResizeTimer);graphResizeTimer=setTimeout(()=>updateGraph(),180);
+});
 
 /* ▼【文案：后台・人物关系管理】 */
 function graphEditor(){return '<section class="section box"><div class="sectionHead"><h2>人物关系管理</h2></div><form data-graph-form><label class="field">起点人物<select name="a">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">对方人物<select name="b">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">关系名称<input name="label" required maxlength="40" placeholder="例如：研究伙伴"></label><button class="primary">新增或更新关系</button></form>'+edges().map((e,i)=>'<div class="adminLine"><span>'+esc(cname(e.a))+' ↔ '+esc(cname(e.b))+' · '+esc(e.label)+'</span><button class="secondary" data-remove-edge="'+i+'">移除</button></div>').join('')+'</section>'}
