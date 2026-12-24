@@ -117,7 +117,7 @@
 @media(max-width:600px){.graphEdgeLabels span{font-size:9px;padding:1px 4px}.graphNode small.graphNodeFaction{max-width:66px;font-size:9px}}
 
 </style>
-<style>.publicationByline{font-size:.72em;font-weight:500;color:var(--muted,inherit);white-space:normal}</style>
+<style>.publicationByline{display:block;margin-top:4px;font-size:.65em;line-height:1.4;font-weight:500;color:var(--gold,#e8c98e);white-space:normal}</style>
 </head>
 <body>
 <div class="shell">
@@ -200,7 +200,7 @@ function sectionHead(en,zh,action=''){return '<div class="sectionHead"><div><div
 function displayPostTitle(p){
   const title=esc(p.title||''),author=String(p.author||'').trim();
   if(!author||!(p.kindOfSubmission==='publication'||postRole(p)==='publication'))return title;
-  return title+'<span class="publicationByline"> · 投稿人：'+esc(author)+'</span>';
+  return title+'<span class="publicationByline">投稿人：'+esc(author)+'</span>';
 }
 function card(p){return '<button class="card" data-post="'+p.id+'"><span class="cover">'+cover(p.kind||0)+'</span><span class="cardBody"><span class="tag">'+esc(p.category)+'</span><h3>'+displayPostTitle(p)+'</h3><p>'+esc(p.summary)+'</p><span class="meta"><span>'+esc(p.date)+'</span><span>◌ '+data.comments.filter(c=>c.postId===p.id).length+' 留言</span></span></span></button>'}
 /* ▼【文案：文章卡片】 */
