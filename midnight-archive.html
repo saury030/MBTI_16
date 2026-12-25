@@ -248,8 +248,8 @@ function adminQuestionList(){
 }
 function admin(){
   return '<div class="eyebrow">EDITOR WORKSPACE</div><h1 class="pageTitle">编辑面板</h1>'+adminStorySections()+
-    '<section class="section box"><div class="sectionHead"><h2>一般文章与刊物管理</h2><button class="primary" id="newPost">新增文章</button></div>'+
-    adminPostRows(data.posts.filter(p=>postRole(p)!=='story'))+'</section>'+adminQuestionList()+
+    '<details class="section box adminFold"><summary>一般文章与刊物管理 · '+data.posts.filter(p=>postRole(p)!=='story').length+' 篇</summary><div class="actions"><button class="primary" id="newPost">新增文章</button></div>'+
+    adminPostRows(data.posts.filter(p=>postRole(p)!=='story'))+'</details>'+adminQuestionList()+
     '<section class="section box"><h2>资料</h2><div class="actions"><button class="secondary" id="export">汇出 JSON</button><button class="secondary" id="reset">还原范例</button></div></section>';
 }
 /* ▼【文案：导览列名称与页面标题】 */
@@ -287,7 +287,7 @@ function characterEditor(t){let c=t?characterRecord(t):{name:'',bio:'',relations
 /* ▼【文案：人物图鉴页】 */
 characters=function(){return '<div class="eyebrow">CHARACTER INDEX</div><h1 class="pageTitle">人物图鉴</h1><div class="grid">'+types.map(t=>'<button class="charTile" data-char="'+t+'"><strong>'+esc(lab(t))+'</strong><span>'+esc(characterRecord(t).name)+'</span><div class="muted">查看设定 →</div></button>').join('')+'</div>'};
 /* ▼【文案：后台・编辑面板总览】 */
-const baseAdmin=admin;admin=function(){return baseAdmin()+'<section class="section box"><div class="sectionHead"><h2>人物设定</h2><button class="primary" data-new-char="1">＋ 新增人物</button></div>'+types.map(t=>'<div class="adminLine"><span>'+esc(characterRecord(t).name)+' · '+esc(lab(t))+'</span><div class="actions"><button class="secondary" data-edit-char="'+t+'">编辑</button><button class="secondary" data-delete-char="'+t+'">删除</button></div></div>').join('')+'</section>'};
+const baseAdmin=admin;admin=function(){return baseAdmin()+'<details class="section box adminFold"><summary>人物设定 · '+types.length+' 人</summary><div class="actions"><button class="primary" data-new-char="1">＋ 新增人物</button></div>'+types.map(t=>'<div class="adminLine"><span>'+esc(characterRecord(t).name)+' · '+esc(lab(t))+'</span><div class="actions"><button class="secondary" data-edit-char="'+t+'">编辑</button><button class="secondary" data-delete-char="'+t+'">删除</button></div></div>').join('')+'</details>'};
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
 document.addEventListener('click',function(e){let b=e.target.closest('button');if(!b)return;let t=b.dataset.char||b.dataset.editChar;if(!t||!types.includes(t))return;e.stopImmediatePropagation();if(b.dataset.editChar){characterEditor(t);return}let c=characterRecord(t);modal(c.name+' · '+lab(t),'<div class="articleBody">'+esc(c.bio||'人物背景尚未填写。')+'</div><h3>人物关系</h3><div class="articleBody">'+esc(c.relations||'尚未填写。')+'</div>')},true);
 /* ▼【文案：提示讯息与弹窗（操作后出现的讯息）】 */
@@ -528,7 +528,7 @@ window.addEventListener('resize',()=>{
 });
 
 /* ▼【文案：后台・人物关系管理】 */
-function graphEditor(){return '<section class="section box"><div class="sectionHead"><h2>人物关系管理</h2></div><form data-graph-form><label class="field">起点人物<select name="a">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">对方人物<select name="b">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">关系名称<input name="label" required maxlength="40" placeholder="例如：研究伙伴"></label><button class="primary">新增或更新关系</button></form>'+edges().map((e,i)=>'<div class="adminLine"><span>'+esc(cname(e.a))+' ↔ '+esc(cname(e.b))+' · '+esc(e.label)+'</span><button class="secondary" data-remove-edge="'+i+'">移除</button></div>').join('')+'</section>'}
+function graphEditor(){return '<details class="section box adminFold"><summary>人物关系管理 · '+edges().length+' 条</summary><form data-graph-form><label class="field">起点人物<select name="a">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">对方人物<select name="b">'+types.map(t=>'<option value="'+esc(t)+'">'+esc(cname(t))+'（'+esc(lab(t))+'）</option>').join('')+'</select></label><label class="field">关系名称<input name="label" required maxlength="40" placeholder="例如：研究伙伴"></label><button class="primary">新增或更新关系</button></form>'+edges().map((e,i)=>'<div class="adminLine"><span>'+esc(cname(e.a))+' ↔ '+esc(cname(e.b))+' · '+esc(e.label)+'</span><button class="secondary" data-remove-edge="'+i+'">移除</button></div>').join('')+'</details>'}
 const prevRender=render;render=function(){prevRender();if(page==='graph')updateGraph()};
 const prevAdminGraph=admin;admin=function(){return prevAdminGraph()+graphEditor()};
 /* ▼【文案：人物图鉴页】 */
