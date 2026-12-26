@@ -1055,6 +1055,7 @@ async function scanImages(){const box=document.querySelector('#imageCleaner');if
 function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;const f=s.closest('form');let keep=false;if(f){if(f.matches('[data-publication-form]'))keep=true;else if(f.dataset.ownForm!==undefined){const id=Number(f.dataset.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);keep=!!x&&x.kind==='publication'}}[...s.options].forEach(o=>{const r=o.value?categoryRole(o.value):'';if(r==='story'||r==='notice'||(r==='character'&&!keep))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
 /* ▼【文案：仅管理员可见勾选框】 */
 function hideBoxes(root,adm){
+  if(!adm)return;
   root.querySelectorAll('form[data-publication-form],form[data-own-form],form[data-form=post],form[data-form=character]').forEach(f=>{
     if(f.dataset.hidebox)return;let on=false;
     if(f.matches('[data-publication-form]')){}
