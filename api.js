@@ -49,7 +49,7 @@ window.MBTI = {
   // ---- 公开内容 ----
   async posts() {
     return ok(await sb.from('posts').select('*').order('published_at', { ascending: false }))
-      .map(p => ({ id: p.id, title: p.title, category: p.category, summary: p.summary, content: p.content, date: p.published_at, kind: p.kind, tags: p.tags || [], author: p.author || '' }));
+      .map(p => ({ id: p.id, title: p.title, category: p.category, summary: p.summary, content: p.content, date: p.published_at, kind: p.kind, tags: p.tags || [], author: p.author || '', admin_only: !!p.admin_only }));
   },
   async comments(postId) {
     return ok(await sb.from('items').select('*').eq('kind', 'comment').eq('post_id', postId).eq('status', 'approved').order('created_at'))
@@ -81,9 +81,9 @@ window.MBTI = {
   submit: async (kind, v, ref) => ok(await sb.rpc('submit_item', { p_kind: kind,
     p_post_id: kind === 'comment' && typeof ref === 'number' ? ref : null,
     p_parent_id: (kind === 'answer' || kind === 'comment') && typeof ref === 'string' ? ref : null,
-    p_title: v.title || null, p_content: v.content, p_tags: v.tags || [], p_category: v.category || '' })),
+    p_title: v.title || null, p_content: v.content, p_tags: v.tags || [], p_category: v.category || '', p_admin_only: !!v.admin_only })),
   editOwn: async (id, v) => ok(await sb.rpc('edit_item', { p_id: id, p_title: v.title || null, p_content: v.content,
-    p_tags: v.tags ?? null, p_category: v.category ?? null })),
+    p_tags: v.tags ?? null, p_category: v.category ?? null, p_admin_only: v.admin_only ?? null })),
   async mine() {                                                       // 我的投稿：每笔含 status，以及待审的修改版 pendingEdit
     const me = await uid();
     const items = ok(await sb.from('items').select('*').eq('owner', me).order('created_at', { ascending: false }));
@@ -103,7 +103,7 @@ window.MBTI = {
   rotateCode: async () => ok(await sb.rpc('rotate_code')),
   revokeCode: async id => ok(await sb.from('daily_codes').update({ revoked: true }).eq('id', id)),
   async savePost(p) {
-    const row = { title: p.title, category: p.category || '', summary: p.summary || '', content: p.content, kind: p.kind ?? 0, tags: p.tags ?? [] };
+    const row = { title: p.title, category: p.category || '', summary: p.summary || '', content: p.content, kind: p.kind ?? 0, tags: p.tags ?? [], admin_only: !!p.admin_only };
     return ok(p.id ? await sb.from('posts').update(row).eq('id', p.id) : await sb.from('posts').insert(row));
   },
   deletePost: async id => ok(await sb.from('posts').delete().eq('id', id)),
@@ -134,7 +134,7 @@ window.MBTI = {
     ok(await sb.from('story_clues').delete().eq('post_id', postId));
     if (fileIds.length) ok(await sb.from('story_clues').insert(fileIds.map(file_id => ({ post_id: postId, file_id }))));
   },
-  updateItem: async (id, v) => ok(await sb.from('items').update({ title: v.title ?? null, content: v.content, tags: v.tags ?? [], category: v.category ?? '' }).eq('id', id)),
+  updateItem: async (id, v) => ok(await sb.from('items').update({ title: v.title ?? null, content: v.content, tags: v.tags ?? [], category: v.category ?? '', admin_only: !!v.admin_only }).eq('id', id)),
   setAdminNickname: async n => ok(await sb.rpc('set_admin_nickname', { p_nick: n })),
   async avatars() { const m = {}; ok(await sb.from('character_avatars').select('*')).forEach(r => { m[r.character_id] = r.url; }); return m; },
   async saveAvatar(type, url) {
@@ -167,7 +167,7 @@ window.MBTI = {
     if ((data || []).length < names.length) throw new Error('部分图片没有删除成功，请重新检查');
   },
   async adminAdd(kind, v) {                                            // 管理员的留言、问题、回答不用审核
-    return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '',
+    return ok(await sb.from('items').insert({ kind, post_id: v.post_id ?? null, parent_id: v.parent_id ?? null, title: v.title ?? null, tags: v.tags ?? [], category: v.category ?? '', admin_only: !!v.admin_only,
       // ▼【文案：错误讯息（登录或操作失败时显示给用户）】
       content: v.content, author: v.author || '档案员', owner: await uid(), status: 'approved', approved_at: new Date().toISOString() }));
   },

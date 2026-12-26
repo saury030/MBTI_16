@@ -58,6 +58,7 @@
   ‧ 人物资料预设值：1
   ‧ 后台・今日验证码与我的昵称：4
   ‧ 后台・图片管理：2
+  ‧ 仅管理员可见勾选框：1
   ‧ ⚠【勿改】资料用字串：15
 ══════════════════════════════════════════════════════
 -->
@@ -220,11 +221,11 @@ function commentList(list){return list.length?list.map(c=>'<div class="comment">
 /* ▼【文案：留言与回答表单】 */
 function commentForm(type,id){return '<form data-form="'+type+'" data-id="'+id+'"><label class="field">昵称<input name="author" required maxlength="24" value="'+esc(nickname)+'" placeholder="输入昵称"></label><label class="field">内容<textarea name="content" required maxlength="2000" placeholder="写下你的想法…"></textarea></label><button class="primary" type="submit">送出</button></form>'}
 /* ▼【文案：文章内页】 */
-function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button><div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+'</div><h1 class="pageTitle">'+displayPostTitle(p)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
+function postView(){let p=data.posts.find(x=>x.id===selected);if(!p)return '<p>找不到文章。</p>';return '<div class="article"><button class="linkbtn" data-page="articles">← 返回文章</button><div class="eyebrow">'+esc(p.category)+' · '+esc(p.date)+(p.admin_only?' · 🔒 仅管理员可见':'')+'</div><h1 class="pageTitle">'+displayPostTitle(p)+'</h1><div class="cover" style="height:210px;border-radius:12px">'+cover(p.kind||0)+'</div><div class="articleBody">'+esc(p.content)+'</div><section class="box"><h2>读者评论</h2>'+commentList(data.comments.filter(c=>c.postId===p.id))+commentForm('comment',p.id)+'</section></div>'}
 const types=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
 /* ▼【文案：人物称号（每种人格的称号，新增人物时下拉选单也会显示）】 */
 const traits={INTJ:'策划者',INTP:'研究者',ENTJ:'领导者',ENTP:'辩思者',INFJ:'洞察者',INFP:'理想者',ENFJ:'引导者',ENFP:'探索者',ISTJ:'记录者',ISFJ:'守护者',ESTJ:'执行者',ESFJ:'协调者',ISTP:'技艺者',ISFP:'创作者',ESTP:'行动者',ESFP:'表演者'};
-const TRAITS0={...traits},MBTI16=[...types];let CH={},PROF={},IS_ADMIN=false;const lab=t=>CH[t]?CH[t].mbti:t,cname=t=>CH[t]?CH[t].name:t;
+const TRAITS0={...traits},MBTI16=[...types];let CH={},PROF={},IS_ADMIN=false,IS_MEMBER=false;const lab=t=>CH[t]?CH[t].mbti:t,cname=t=>CH[t]?CH[t].name:t;
 
 /* ▼【文案：人物图鉴页】 */
 function characters(){return '<div class="eyebrow">CHARACTER INDEX</div><h1 class="pageTitle">人物图鉴</h1><p class="notice">目前为示范人物索引，称号可作为正式角色设定的起点。</p><div class="grid">'+types.map(t=>'<button class="charTile" data-char="'+t+'"><strong>'+esc(lab(t))+'</strong><span>'+traits[t]+'</span><div class="muted">查看设定 →</div></button>').join('')+'</div>'}
@@ -1052,8 +1053,19 @@ function imageSection(){return '<section class="section box"><div class="eyebrow
 /* ▼【文案：后台・图片管理】 */
 async function scanImages(){const box=document.querySelector('#imageCleaner');if(!box)return;box.innerHTML='<p class="muted">检查中…</p>';const rows=await API.unusedImages(),kb=b=>Math.max(1,Math.round(b/1024));if(!rows.length){box.innerHTML='<p class="muted">没有未使用的图片。</p>';return}box.innerHTML='<div class="adminLine"><label><input type="checkbox" id="imgAll" checked> 全选（共 '+rows.length+' 张，约 '+kb(rows.reduce((s,r)=>s+r.bytes,0))+' KB）</label><div class="actions"><button class="secondary" data-delete-images="1">删除所选图片</button></div></div>'+rows.map(r=>'<label class="adminLine" style="gap:10px"><input type="checkbox" data-img="'+esc(r.name)+'" checked><img src="'+esc(IMG_BASE+r.name)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none"><span style="flex:1;min-width:0;word-break:break-all">'+esc(r.name)+'<br><small>'+kb(r.bytes)+' KB · '+day(r.created_at)+'</small></span></label>').join('')}
 function restrictCats(root){if(ROLE.role==='admin')return;root.querySelectorAll('select[name=category]').forEach(s=>{if(s.dataset.restricted)return;s.dataset.restricted=1;const f=s.closest('form');let keep=false;if(f){if(f.matches('[data-publication-form]'))keep=true;else if(f.dataset.ownForm!==undefined){const id=Number(f.dataset.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);keep=!!x&&x.kind==='publication'}}[...s.options].forEach(o=>{const r=o.value?categoryRole(o.value):'';if(r==='story'||r==='notice'||(r==='character'&&!keep))o.remove()});if(s.selectedIndex<0)s.selectedIndex=0})}
+/* ▼【文案：仅管理员可见勾选框】 */
+function hideBoxes(root,adm){
+  root.querySelectorAll('form[data-publication-form],form[data-own-form],form[data-form=post]').forEach(f=>{
+    if(f.dataset.hidebox)return;let on=false;
+    if(f.matches('[data-publication-form]')){}
+    else if(f.dataset.ownForm!==undefined){const id=Number(f.dataset.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x||x.kind!=='publication')return;on=!!x.admin_only}
+    else{if(!adm)return;const p=data.posts.find(x=>x.id===Number(f.dataset.id));on=!!(p&&p.admin_only)}
+    f.dataset.hidebox=1;const w=document.createElement('label');w.className='field';w.style.cssText='display:flex;flex-direction:row;gap:8px;align-items:flex-start';
+    w.innerHTML='<input type="checkbox" name="admin_only" style="width:auto;margin-top:5px"'+(on?' checked':'')+'><span>仅管理员可见<br><small class="muted">'+(adm?'勾选后，一般用户看不到这篇。':'勾选后，其他成员看不到这篇，只有管理员和你自己看得到。')+'</small></span>';
+    f.insertBefore(w,f.querySelector('button.primary')||null)})}
 function decorate(root){
   const adm=ROLE.role==='admin',gst=ROLE.role==='guest';if(!adm&&!gst)return;
+  hideBoxes(root,adm);
   root.querySelectorAll(adm?'textarea[name=content],textarea[name=bio],textarea[name=relations]':'form[data-publication-form] textarea[name=content]').forEach(t=>{
     if(t.dataset.imgbtn)return;t.dataset.imgbtn=1;
 /* ▼【文案：其他界面文字】 */
@@ -1084,18 +1096,18 @@ async function load(){
   ROLE=await API.role();
   if(ROLE.role!=='admin')ADMIN_DISPLAY_OVERRIDE=null;
   else if(ADMIN_DISPLAY_OVERRIDE!==null&&adminNameFromRole()===ADMIN_DISPLAY_OVERRIDE)ADMIN_DISPLAY_OVERRIDE=null;
-  IS_ADMIN=ROLE.role==='admin';
+  IS_ADMIN=ROLE.role==='admin';IS_MEMBER=ROLE.role!=='visitor';
   const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
-  PROF=chars;factionDataAvailable=ROLE.role!=='visitor';const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],kindOfSubmission:'publication'}));
+  PROF=chars;factionDataAvailable=ROLE.role!=='visitor';const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],admin_only:!!i.admin_only,kindOfSubmission:'publication'}));
   data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),
     comments:comments.map(c=>({id:num(c.id),postId:c.parentId?num(c.parentId):c.postId,author:c.author,content:c.content,date:c.date})),
     questions:questions.map(q=>({...q,id:num(q.id),answers:q.answers.map(a=>({...a,id:num(a.id)}))})),
     characters:chars,graphEdges:edges.map(e=>({a:e.a,b:e.b,label:e.label})),
     archiveFiles:files,storyClues:clues,tagNames,topicCategories:topics.names,categoryRoles:topics.roles,categoryModelVersion:1};
-  const ent=i=>({id:num(i.id),kind:i.kind,author:i.author,title:i.title||'',content:i.content,tags:i.tags||[],category:i.category||'',date:day(i.created_at)});
-  const edt=(r,i)=>({id:num(r.id),kind:i.kind,author:i.author,title:r.title??i.title??'',content:r.content,tags:r.tags??i.tags??[],category:r.category??i.category??'',targetId:num(r.item_id),date:day(r.created_at)});
+  const ent=i=>({id:num(i.id),kind:i.kind,author:i.author,admin_only:!!i.admin_only,title:i.title||'',content:i.content,tags:i.tags||[],category:i.category||'',date:day(i.created_at)});
+  const edt=(r,i)=>({id:num(r.id),kind:i.kind,author:i.author,admin_only:!!i.admin_only,title:r.title??i.title??'',content:r.content,tags:r.tags??i.tags??[],category:r.category??i.category??'',targetId:num(r.item_id),date:day(r.created_at)});
   PENDING=[];
   if(pend){pend.items.forEach(i=>PENDING.push(ent(i)));pend.edits.forEach(r=>PENDING.push(edt(r,r.items)))}
   else mine.forEach(i=>{if(i.status==='pending')PENDING.push(ent(i));if(i.pendingEdit)PENDING.push(edt({...i.pendingEdit,item_id:i.id},i))});
@@ -1281,7 +1293,7 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
     }
     else if(d.ownForm!==undefined){stop(e);const id=Number(d.ownForm),x=PENDING.find(p=>p.id===id)||findPublished(id);if(!x)return;
 /* ▼【文案：其他界面文字】 */
-      await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null});dialog.close();await refresh('修改已送审')}
+      await API.editOwn(U[x.targetId||id],{title:v.title,content:v.content,tags:tg??null,category:v.category??null,admin_only:(()=>{const b=f.querySelector('[name=admin_only]');return b?b.checked:null})()});dialog.close();await refresh('修改已送审')}
 /* ▼【文案：其他界面文字】 */
     else if(f.matches('[data-faction-form]')){stop(e);
       const original=cleanFaction(d.factionOriginal),name=cleanFaction(v.name);
@@ -1297,14 +1309,14 @@ on('submit',async e=>{const f=e.target,d=f.dataset;if(!d)return;
 /* ▼【文案：其他界面文字】 */
       await API.saveEdge({a:old?old.a:v.a,b:old?old.b:v.b,label:v.label.trim()});await refresh('关系已储存')}
     else if(d.form==='post'){stop(e);const id=Number(d.id)||undefined,cat=v.category||'';
-      if(id&&U[id])await API.updateItem(U[id],{title:v.title,content:v.content,tags:tg||[],category:cat});
-      else await API.savePost({id,title:v.title,category:cat,summary:v.summary,content:v.content,kind:ART[categoryRole(cat)]??3,tags:tg||[]});
+      if(id&&U[id])await API.updateItem(U[id],{title:v.title,content:v.content,tags:tg||[],category:cat,admin_only:!!f.querySelector('[name=admin_only]')?.checked});
+      else await API.savePost({id,title:v.title,category:cat,summary:v.summary,content:v.content,kind:ART[categoryRole(cat)]??3,tags:tg||[],admin_only:!!f.querySelector('[name=admin_only]')?.checked});
 /* ▼【文案：其他界面文字】 */
       dialog.close();await refresh('文章已储存')}
     else if(d.form==='profile'){stop(e);dialog.close()}
 /* ▼【文案：其他界面文字】 */
     else if(f.matches('[data-publication-form]')){stop(e);if(ROLE.role==='visitor'){needLogin('投稿校内刊物');return}
-      const o={title:v.title,content:v.content,tags:tg||[],category:v.category||''};
+      const o={title:v.title,content:v.content,tags:tg||[],category:v.category||'',admin_only:!!f.querySelector('[name=admin_only]')?.checked};
       if(ROLE.role==='admin')await API.adminAdd('publication',{...o,author:dispName()});else await API.submit('publication',o,null);
 /* ▼【文案：其他界面文字】 */
       dialog.close();await refresh(ROLE.role==='admin'?'刊物已发布':'刊物已送审，可至「我的投稿」查看')}
@@ -1383,11 +1395,12 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
       '<span class="csCover">'+cover(p.kind||1)+'</span><span class="csCardBody">'+
       '<span class="eyebrow">CHARACTER STORY</span><strong>'+esc(p.title)+'</strong>'+
       '<span class="csSummary">'+esc(p.summary||String(p.content||'').slice(0,110))+'</span>'+
-      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+(p.author?' · 投稿人：'+esc(p.author):'')+'</span>'+
+      '<span class="csMeta">'+esc(String(p.date||'').slice(0,10))+(p.author?' · 投稿人：'+esc(p.author):'')+(p.admin_only?' · 🔒 仅管理员可见':'')+'</span>'+
       (tags.length?'<span class="csMeta">'+tags.map(t=>'#'+esc(t)).join(' · ')+'</span>':'')+
       '</span></button>';
   }
   function storyIndex(){
+    if(!IS_MEMBER)return '<div class="csEmpty">人物故事仅限登录后阅读。<br><br><button class="primary" type="button" onclick="location.href=\'login.html\'">前往登录</button></div>';
     const all=stories(),tags=parseTagsWide(all.flatMap(recordTags));
     if(storyTag&&!tags.some(t=>t.toLowerCase()===storyTag.toLowerCase()))storyTag='';
     const shown=storyTag?all.filter(p=>recordTags(p).some(t=>t.toLowerCase()===storyTag.toLowerCase())):all;
@@ -1402,12 +1415,13 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
         '<div class="csEmpty">'+(storyTag?'没有符合此标签的故事。':'还没有人物故事。')+'</div>');
   }
   function storyReader(){
+    if(!IS_MEMBER)return '<div class="csEmpty">人物故事仅限登录后阅读。<br><br><button class="primary" type="button" onclick="location.href=\'login.html\'">前往登录</button></div>';
     const p=stories().find(x=>x.id===selected);
     if(!p)return '<div class="csEmpty">找不到这篇人物故事。 <button class="linkbtn" data-page="characterStories">返回故事列表</button></div>';
     const comments=data.comments.filter(c=>c.postId===p.id);
     return '<div class="csReader"><button class="linkbtn" data-page="characterStories">← 返回人物故事</button>'+
       '<article class="csPaper"><div class="eyebrow">CHARACTER STORY · '+esc(String(p.date||'').slice(0,10))+'</div>'+
-      '<h1>'+esc(p.title)+'</h1>'+(p.author?'<div class="muted" style="margin:2px 0 8px">投稿人：<b style="color:var(--gold)">'+esc(p.author)+'</b></div>':'')+'<div class="csTags">'+recordTags(p).map(t=>
+      '<h1>'+esc(p.title)+'</h1>'+(p.author?'<div class="muted" style="margin:2px 0 8px">投稿人：<b style="color:var(--gold)">'+esc(p.author)+'</b></div>':'')+(p.admin_only?'<div class="muted" style="margin:2px 0 8px">🔒 仅管理员可见</div>':'')+'<div class="csTags">'+recordTags(p).map(t=>
         '<button class="hashPill" data-character-story-tag="'+esc(t)+'">#'+esc(t)+'</button>').join('')+'</div>'+
       (IS_ADMIN?'<div class="csTools"><button class="secondary" data-character-story-edit="'+Number(p.id)+'">编辑故事</button></div>':'')+
       '<div class="articleBody">'+esc(p.content)+'</div>'+
