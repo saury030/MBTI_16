@@ -69,7 +69,7 @@ window.MBTI = {
   },
   async roster() { return ok(await sb.from('characters').select('*').order('sort').order('id')); },   // 人物名单（名称与人格，公开）
   async saveCharacter(c) {
-    ok(await sb.from('characters').upsert({ id: c.id, name: c.name, mbti: c.mbti, sort: c.sort }));
+    ok(await sb.from('characters').upsert({ id: c.id, name: c.name, mbti: c.mbti, sort: c.sort, admin_only: !!c.admin_only }));
     ok(await sb.from('character_profiles').upsert({ id: c.id, bio: c.bio || '', relations: c.relations || '', faction: c.faction || '', faction_description: c.factionDescription || '', updated_at: new Date().toISOString() }));
   },
   saveFaction: async (original, name, description) => ok(await sb.from('character_profiles')
