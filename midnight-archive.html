@@ -1525,4 +1525,100 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 </script>
 
 <script>(function(){const previousAdmin=admin;admin=function(){return previousAdmin()+factionManager()};})();</script>
+<style>
+.bgmDock{position:fixed;right:14px;bottom:14px;z-index:30;background:#282132;border:1px solid var(--gold,#d8b77a);border-radius:14px;padding:9px 12px;box-shadow:0 5px 20px #0006;color:var(--text,#eee9e2);max-width:calc(100vw - 28px)}
+.bgmDock[hidden]{display:none!important}.bgmDockRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bgmDock input[type=range]{width:90px;accent-color:var(--gold,#d8b77a)}
+.bgmPanel .field{margin-bottom:10px}.bgmPanel input[type=checkbox]{accent-color:var(--gold,#d8b77a)}.bgmStatus{font-size:13px;color:var(--muted,#aaa5b7)}
+@media(max-width:600px){.bgmDock{right:8px;bottom:8px;padding:7px 9px}.bgmDock input[type=range]{width:65px}}
+</style>
+<script>
+(function(){
+  const defaults={enabled:false,title:'賀歲背景音樂',src:'',volume:0.25,loop:true};
+  let config={...defaults},previewUrl='',previewAudio=null,autoPending=false;
+  const audio=document.createElement('audio');audio.preload='none';document.body.append(audio);
+  const dock=document.createElement('aside');dock.className='bgmDock';dock.hidden=true;dock.setAttribute('aria-label','背景音樂播放器');
+  dock.innerHTML='<div class="bgmDockRow"><button class="secondary" type="button" data-bgm-toggle aria-pressed="false">▶ 播放音樂</button><span data-bgm-title></span><label>音量 <input type="range" min="0" max="100" aria-label="音樂音量" data-bgm-volume></label></div><div class="bgmStatus" role="status" data-bgm-message></div>';
+  document.body.append(dock);
+  const toggle=dock.querySelector('[data-bgm-toggle]'),volume=dock.querySelector('[data-bgm-volume]'),message=dock.querySelector('[data-bgm-message]');
+  function validSource(value){
+    const src=String(value||'').trim();if(!src)return '';
+    try{const url=new URL(src,location.href);return ['http:','https:'].includes(url.protocol)?src:''}catch(e){return ''}
+  }
+  function level(n){return Math.max(0,Math.min(1,Number.isFinite(Number(n))?Number(n):0.25))}
+  function apply(){
+    const src=validSource(config.src);dock.hidden=!(config.enabled&&src);
+    dock.querySelector('[data-bgm-title]').textContent=config.title||defaults.title;
+    audio.loop=config.loop!==false;audio.volume=level(config.volume);volume.value=Math.round(audio.volume*100);
+    if(src&&audio.getAttribute('src')!==src)audio.setAttribute('src',src);
+    if(!src||!config.enabled)audio.pause();
+  }
+  function playing(on){toggle.textContent=on?'Ⅱ 暫停音樂':'▶ 播放音樂';toggle.setAttribute('aria-pressed',String(on))}
+  audio.addEventListener('play',()=>{playing(true);message.textContent=''});
+  audio.addEventListener('pause',()=>playing(false));audio.addEventListener('ended',()=>playing(false));
+  audio.addEventListener('error',()=>{playing(false);message.textContent='音樂無法載入，請稍後再試。'});
+  function tryAutoPlay(){
+    if(!autoPending||!config.enabled||!validSource(config.src))return;
+    const attempt=audio.play();
+    if(attempt)attempt.then(()=>{autoPending=false;message.textContent=''}).catch(err=>{
+      if(!autoPending)return;
+      if(err?.name==='NotAllowedError'){message.textContent='瀏覽器暫時阻擋自動播放，點一下頁面即可重試。';}
+      else{autoPending=false;message.textContent='無法播放音樂，請確認音檔是否可用。';}
+    });
+  }
+  function startAutoPlay(){
+    if(!config.enabled||!validSource(config.src)){autoPending=false;return}
+    autoPending=true;tryAutoPlay();
+  }
+  ['click','touchend','keydown'].forEach(type=>window.addEventListener(type,e=>{
+    if(!dock.contains(e.target))tryAutoPlay();
+  },{passive:true}));
+  toggle.onclick=async()=>{autoPending=false;if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){message.textContent='無法播放音樂，請稍後再試。'}};
+  volume.oninput=()=>{audio.volume=Number(volume.value)/100};
+  function panel(){
+    return '<details class="section box adminFold bgmPanel"><summary>背景音樂設定</summary>'+
+      '<p class="muted">設定後匯出 bgm.json，與音樂檔一起上傳 GitHub。進站時會嘗試自動播放，訪客也可暫停。</p>'+
+      '<form data-bgm-config><label class="field"><input type="checkbox" name="enabled" '+(config.enabled?'checked':'')+'> 啟用背景音樂</label>'+
+      '<label class="field">音樂名稱<input name="title" maxlength="80" value="'+escapeText(config.title)+'"></label>'+
+      '<label class="field">音樂網址或網站相對路徑<input name="src" placeholder="music/new-year.mp3" value="'+escapeText(config.src)+'"></label>'+
+      '<label class="field">預設音量（0–100）<input name="volume" type="number" min="0" max="100" value="'+Math.round(level(config.volume)*100)+'" required></label>'+
+      '<label class="field"><input name="loop" type="checkbox" '+(config.loop?'checked':'')+'> 循環播放</label>'+
+      '<label class="field">本機音檔預聽<input type="file" accept="audio/*" data-bgm-file></label>'+
+      '<div class="actions"><button type="button" class="secondary" data-bgm-preview>預聽網址</button><button type="button" class="secondary" data-bgm-stop>停止預聽</button><button class="primary" type="submit">匯出設定檔</button></div>'+
+      '<p class="bgmStatus" data-bgm-status role="status"></p></form></details>';
+  }
+  function escapeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  const previousAdmin=admin;admin=function(){return previousAdmin()+panel()};
+  function stopPreview(){if(previewAudio){previewAudio.pause();previewAudio=null}if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}}
+  function formConfig(form){const f=new FormData(form);return {enabled:f.has('enabled'),title:String(f.get('title')||defaults.title).trim(),src:validSource(f.get('src')),volume:level(Number(f.get('volume'))/100),loop:f.has('loop')}}
+  function status(form,text){const el=form.querySelector('[data-bgm-status]');if(el)el.textContent=text}
+  async function preview(form,src){
+    if(!src){status(form,'請填寫有效的音樂網址或路徑。');return}
+    previewAudio=new Audio(src);previewAudio.volume=formConfig(form).volume;previewAudio.loop=formConfig(form).loop;
+    try{await previewAudio.play();status(form,'正在預聽。')}catch(e){status(form,'無法播放，請確認音檔路徑與格式。')}
+  }
+  document.addEventListener('change',e=>{
+    const input=e.target;if(!input.matches('[data-bgm-file]'))return;
+    stopPreview();const file=input.files?.[0],form=input.closest('form');if(!file||!form)return;
+    previewUrl=URL.createObjectURL(file);void preview(form,previewUrl);
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const form=b.closest('[data-bgm-config]');if(!form)return;
+    if(b.hasAttribute('data-bgm-stop')){stopPreview();status(form,'已停止預聽。')}
+    if(b.hasAttribute('data-bgm-preview')){stopPreview();void preview(form,formConfig(form).src)}
+  });
+  document.addEventListener('submit',e=>{
+    const form=e.target;if(!form.matches('[data-bgm-config]'))return;
+    e.preventDefault();e.stopImmediatePropagation();const next=formConfig(form);
+    if(next.enabled&&!next.src){status(form,'啟用前請填寫有效的音樂網址或路徑。');return}
+    const blob=new Blob([JSON.stringify(next,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='bgm.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    config=next;stopPreview();apply();status(form,'已匯出 bgm.json，請上傳至 GitHub 根目錄。');
+  },true);
+  fetch(new URL('./bgm.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(c=>{
+    if(c&&typeof c==='object'){config={...defaults,...c};apply();startAutoPlay()}
+  }).catch(()=>{});
+  window.addEventListener('pagehide',stopPreview);
+})();
+</script>
+
 </body></html>
