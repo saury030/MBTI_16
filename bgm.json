@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "title": "賀歲背景音樂",
-  "src": "music/Gong_Xi_Fa_Cai.mp3",
+  "src": "music/Gong Xi Fa Cai.mp3",
   "volume": 0.22,
-  "loop": false
+  "loop": true
 }
