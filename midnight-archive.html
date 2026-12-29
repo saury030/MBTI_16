@@ -1636,6 +1636,10 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
   function startAutoPlay(){
     if(!config.enabled||!validSource(config.src)){autoPending=false;return}
     autoPending=true;tryAutoPlay();
+    // 瀏覽器若暫時拒絕自動播放，稍後再試；延遲本身不保證能解除播放限制。
+    [3000,7000].forEach(delay=>setTimeout(()=>{
+      if(autoPending&&audio.paused)tryAutoPlay();
+    },delay));
   }
   ['click','touchend','keydown'].forEach(type=>window.addEventListener(type,e=>{
     if(!dock.contains(e.target))tryAutoPlay();
