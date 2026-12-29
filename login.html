@@ -14,7 +14,95 @@
 <title>登录入口 · MBTI_16 星光学园</title>
 <style>
 :root{color-scheme:dark;--bg:#111119;--panel:#1c1a27;--line:#393344;--gold:#d8b77a;--purple:#c3a7ee;--text:#eee8df;--muted:#aaa5b7;--serif:Georgia,"Noto Serif SC","Microsoft YaHei",serif;--sans:system-ui,"Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#30233c 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 var(--sans)}button,input{font:inherit}button,a{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:3px}.top{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,76px)}.brand{display:flex;gap:11px;align-items:center;font:700 24px var(--serif);letter-spacing:1px}.seal{width:36px;height:44px;color:var(--gold)}.brand small{display:block;font:700 9px var(--sans);letter-spacing:2px;color:var(--gold)}.back{color:var(--muted);font-size:13px}.back:hover{color:var(--gold)}.layout{max-width:1120px;margin:clamp(24px,6vh,70px) auto;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.art,.panel{border:1px solid var(--line);border-radius:18px;overflow:hidden}.art{position:relative;min-height:550px;background:radial-gradient(ellipse at 50% 34%,#634976,#30233e 49%,#1c1928 85%);border-color:#59476b;display:flex;flex-direction:column;justify-content:end;isolation:isolate}.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.artText{padding:28px 32px;background:linear-gradient(transparent,#1a1725ee 45%)}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2.5px}.artText h1{font:600 clamp(28px,3.5vw,46px)/1.25 var(--serif);margin:8px 0}.artText p{color:#c8b9ce;margin:0;font-size:14px}.panel{background:var(--panel);padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center}.panel h2{font:600 clamp(27px,3vw,38px)/1.3 var(--serif);margin:7px 0}.intro{color:var(--muted);font-size:14px;margin:0 0 23px}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#13121b;border:1px solid var(--line);border-radius:10px;gap:4px;margin-bottom:22px}.tabs button{border:0;background:transparent;color:var(--muted);padding:9px;border-radius:7px;font-weight:600}.tabs button[aria-selected=true]{color:#e4d3ff;background:#352b46;box-shadow:inset 0 0 0 1px #66537d}.field{display:grid;gap:6px;margin:13px 0;color:#d7d0dd;font-size:13px}.field input{width:100%;padding:11px 13px;border:1px solid #484154;border-radius:9px;background:#14131d;color:var(--text)}.field input::placeholder{color:#81798d}.submit{width:100%;border:1px solid #ebcd92;border-radius:9px;background:var(--gold);color:#251c16;padding:11px 15px;margin-top:12px;font-weight:700}.submit:hover{background:#ebcd92}.hint{color:var(--muted);font-size:12px;margin:16px 0 0;border-left:2px solid var(--gold);padding-left:10px}.result{padding:18px;border:1px solid #68547e;border-radius:10px;background:#292236}.result p{color:var(--muted)}.result button{background:#362b45;border:1px solid #69587b;border-radius:8px;color:var(--text);padding:9px 14px}.foot{text-align:center;color:#898197;font-size:11px;letter-spacing:1px;padding:0 20px 24px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr;margin:16px auto;padding:0 14px;gap:12px}.art{min-height:220px}.art svg{width:55%;left:auto}.artText{padding:18px;max-width:66%;background:none}.artText h1{font-size:25px}.artText p{font-size:12px}.top{height:60px}.panel{padding:22px}.brand{font-size:20px}.seal{height:34px;width:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>(function(){try{if(localStorage.getItem('mbti16-lunar-theme')!=='off')document.documentElement.classList.add('lunarNewYear')}catch(e){document.documentElement.classList.add('lunarNewYear')}})();</script>
+<style>
+html.lunarNewYear{--lunar-art:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgMzEwIj4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJsYW4iIHgyPSIxIiB5Mj0iLjgiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmIwNTIiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2U3NDczNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkyMjAzNSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJnbG93Ij48c3RvcCBzdG9wLWNvbG9yPSIjZmZkNDdiIiBzdG9wLW9wYWNpdHk9Ii42Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4ZTM5IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDxnIGlkPSJmbG93ZXIiIGZpbGw9IiNmM2E1YTIiIHN0cm9rZT0iI2ZmZDBhZCIgc3Ryb2tlLXdpZHRoPSIuOCI+CiAgICA8ZWxsaXBzZSBjeT0iLTciIHJ4PSI0LjUiIHJ5PSI2LjUiLz48ZWxsaXBzZSBjeT0iLTciIHJ4PSI0LjUiIHJ5PSI2LjUiIHRyYW5zZm9ybT0icm90YXRlKDcyKSIvPjxlbGxpcHNlIGN5PSItNyIgcng9IjQuNSIgcnk9IjYuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ0KSIvPjxlbGxpcHNlIGN5PSItNyIgcng9IjQuNSIgcnk9IjYuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjE2KSIvPjxlbGxpcHNlIGN5PSItNyIgcng9IjQuNSIgcnk9IjYuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4KSIvPjxjaXJjbGUgcj0iMy4xIiBmaWxsPSIjZjJjMzZjIiBzdHJva2U9Im5vbmUiLz4KICA8L2c+CiAgPGcgaWQ9ImxhbnRlcm4iPgogICAgPGVsbGlwc2UgY3k9IjciIHJ4PSI2MiIgcnk9IjYyIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CiAgICA8cGF0aCBkPSJNMC03NVYtMzMiIHN0cm9rZT0iI2U4Yjk2YiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cmVjdCB4PSItMTkiIHk9Ii0zNiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjciIHJ4PSIzIiBmaWxsPSIjZTdiNjY0Ii8+CiAgICA8cGF0aCBkPSJNLTE1LTMwQy01NC0yNS01NSAyNi0xNSAzM0gxNUM1NSAyNiA1NC0yNSAxNS0zMFoiIGZpbGw9InVybCgjbGFuKSIgc3Ryb2tlPSIjZjViNTZjIiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y3YTk2MiIgc3Ryb2tlLW9wYWNpdHk9Ii43MiIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxwYXRoIGQ9Ik0tMTAtMjlDLTMxLTEyLTMxIDE4LTEwIDMyTTEwLTI5QzMxLTEyIDMxIDE4IDEwIDMyTTAtMjlWMzIiLz48L2c+CiAgICA8cmVjdCB4PSItMTciIHk9IjMxIiB3aWR0aD0iMzQiIGhlaWdodD0iNyIgcng9IjMiIGZpbGw9IiNlNGE5NTYiLz4KICAgIDxwYXRoIGQ9Ik0wIDM4djEwbS02IDBINkw5IDY5SC05WiIgZmlsbD0iI2RmNTU0MiIgc3Ryb2tlPSIjZTdiNTY4IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogICAgPHBhdGggZD0iTS00IDUxdjE1bTQtMTV2MTdtNC0xN3YxNSIgc3Ryb2tlPSIjZmZiZDY5IiBzdHJva2Utd2lkdGg9IjEuMyIvPgogIDwvZz4KPC9kZWZzPgo8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlZGJiNzAiIHN0cm9rZS13aWR0aD0iMS44IiBvcGFjaXR5PSIuNzIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgPHBhdGggZD0iTTI1IDIzNmMyMC0yMCA0My0yMCA1Ny03IDE0LTIxIDQ0LTIyIDU4LTIgMTctMTMgMzQtMTEgNDggNEgzOW0tOSAxMmgxMTYiLz4KICA8cGF0aCBkPSJNMjU0IDI1M2MxNS0xNCAzMC0xNiA0NC03IDEzLTIyIDM5LTI1IDU2LTcgMTctMTUgMzktMTIgNTEgM2gzMW0tMTY3IDE4aDE0OCIvPgogIDxwYXRoIGQ9Ik0xNjUgNDBoMzdjNi0xMiAyMC0xNCAyOS01IDgtOSAyMS03IDI3IDNoMjgiLz4KPC9nPgo8dXNlIGhyZWY9IiNsYW50ZXJuIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzcgNzcpIHNjYWxlKC45NCkiLz4KPHVzZSBocmVmPSIjbGFudGVybiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ1IDY0KSBzY2FsZSguNjYpIi8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgPHBhdGggZD0iTTQ2MCAyODNjLTUzLTI1LTc4LTUxLTExMi03OC0yOS0yMi01NS0zNy04OS00OG0xMjIgODBjLTEyLTI2LTIzLTUxLTIyLTc3bS0yNyA0NWMtMjUgMi01MC00LTczLTE0bTk3IDIzYy01LTIzLTctMzgtMy01NyIgc3Ryb2tlPSIjNmUyNjMyIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgPHBhdGggZD0iTTQ2MCAyODNjLTUzLTI1LTc4LTUxLTExMi03OC0yOS0yMi01NS0zNy04OS00OG0xMjIgODBjLTEyLTI2LTIzLTUxLTIyLTc3bS0yNyA0NWMtMjUgMi01MC00LTczLTE0bTk3IDIzYy01LTIzLTctMzgtMy01NyIgc3Ryb2tlPSIjYzk3YTYxIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9nPgo8Zz48dXNlIGhyZWY9IiNmbG93ZXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI2MCAxNTYpIHNjYWxlKC44NSkiLz48dXNlIGhyZWY9IiNmbG93ZXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI4MSAxNjkpIHNjYWxlKC43KSIvPjx1c2UgaHJlZj0iI2Zsb3dlciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzA3IDE4MSkgc2NhbGUoLjkpIi8+PHVzZSBocmVmPSIjZmxvd2VyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTkgMTYxKSBzY2FsZSguOCkiLz48dXNlIGhyZWY9IiNmbG93ZXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2NiAxODMpIHNjYWxlKC42KSIvPjx1c2UgaHJlZj0iI2Zsb3dlciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQ1IDE1Nykgc2NhbGUoLjY1KSIvPjx1c2UgaHJlZj0iI2Zsb3dlciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU5IDE5MSkgc2NhbGUoLjgpIi8+PHVzZSBocmVmPSIjZmxvd2VyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyODMgMTk5KSBzY2FsZSguNjUpIi8+PHVzZSBocmVmPSIjZmxvd2VyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOTUgMjQxKSBzY2FsZSguOSkiLz48dXNlIGhyZWY9IiNmbG93ZXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyMCAyNjApIHNjYWxlKC42NSkiLz48L2c+CjxnIGZpbGw9IiNmNGNiN2UiIG9wYWNpdHk9Ii44NSI+PHBhdGggZD0ibTEwMCA3OSAyIDcgNyAyLTcgMi0yIDctMi03LTctMiA3LTJ6Ii8+PHBhdGggZD0ibTE4MCAxMDMgMS41IDUgNSAxLjUtNSAxLjUtMS41IDUtMS41LTUtNS0xLjUgNS0xLjV6Ii8+PGNpcmNsZSBjeD0iMTM5IiBjeT0iMTI2IiByPSIyIi8+PGNpcmNsZSBjeD0iMjAxIiBjeT0iNzciIHI9IjIiLz48Y2lyY2xlIGN4PSI0MDciIGN5PSIxMDkiIHI9IjIiLz48L2c+Cjwvc3ZnPgo=")}
+html.lunarNewYear{
+  --bg:#170c10;--panel:#27151b;--line:#593137;--text:#f6e8d2;--muted:#c7aaa3;
+  --gold:#efc577;--purple:#e7a59a; color-scheme:dark;
+}
+html.lunarNewYear body{
+  background-color:var(--bg);
+  background-image:radial-gradient(ellipse at 92% 0%,#6b202b55,transparent 45%),
+    radial-gradient(circle at 1px 1px,#eabf7510 1px,transparent 1.5px);
+  background-size:auto,24px 24px;
+}
+.lunarNewYear .side{
+  background:linear-gradient(165deg,#421720 0%,#271219 45%,#1d1015 100%);
+  border-color:#713a3c;
+}
+.lunarNewYear .brand{border-bottom:1px solid #805044;padding-bottom:17px}
+.lunarNewYear .brand strong,.lunarNewYear #brandSeal{color:var(--gold)}
+.lunarNewYear .brand small,.lunarNewYear .navlabel{color:#dbb785}
+.lunarNewYear .nav button.active,.lunarNewYear .nav button:hover{
+  background:linear-gradient(100deg,#782b32,#502029);color:#ffe4a9;
+}
+.lunarNewYear .top{
+  background:#30141ceF;border-bottom:1px solid #6d343a;
+}
+.lunarNewYear .search,.lunarNewYear .pill,.lunarNewYear input,.lunarNewYear textarea,.lunarNewYear select{
+  background-color:#24131a;border-color:#63353c;color:var(--text);
+}
+.lunarNewYear .hero{
+  border:1px solid #b47c43;background:radial-gradient(ellipse at 85% 22%,#9e2933 0%,#651824 37%,#35121c 76%);
+  box-shadow:inset 0 0 45px #210c1460,0 6px 25px #0d080950;
+}
+.lunarNewYear .hero:before{border:1px solid #e9b66f80;inset:8px;border-radius:10px}
+.lunarNewYear .hero:after{
+  content:"";position:absolute;right:1%;top:0;width:45%;height:100%;z-index:0;pointer-events:none;
+  background-image:var(--lunar-art);background-size:contain;background-position:right center;background-repeat:no-repeat;
+}
+.lunarNewYear .heroArt{display:none}
+.lunarNewYear .heroText:before{
+  content:"新春特別版 · LUNAR NEW YEAR";display:inline-block;color:#f5d18c;
+  border:1px solid #bc8554;border-radius:20px;padding:3px 10px;font-size:10px;letter-spacing:1.6px;
+  background:#4c1823a8;
+}
+.lunarNewYear .hero h1,.lunarNewYear .hero h2{color:#ffe9bd}
+.lunarNewYear .hero p,.lunarNewYear .unifiedHeader p{color:#e5c4b0}
+.lunarNewYear .box,.lunarNewYear .card,.lunarNewYear .forumEntry,.lunarNewYear .csCard,
+.lunarNewYear .csPaper,.lunarNewYear .storyPaper,.lunarNewYear .cluePanel,.lunarNewYear .characterIntro{
+  background-color:var(--panel);border-color:var(--line);
+}
+.lunarNewYear .card:hover,.lunarNewYear .csCard:hover{border-color:var(--gold)}
+.lunarNewYear .eyebrow,.lunarNewYear .tag,.lunarNewYear .hashPill,.lunarNewYear .publicationByline{color:var(--gold)}
+.lunarNewYear .primary{background:linear-gradient(135deg,#f3d38b,#dca859);color:#30151a;border-color:#f4d597}
+.lunarNewYear .secondary,.lunarNewYear .chip,.lunarNewYear .pill{border-color:#714047}
+.lunarNewYear .graphStage{background:radial-gradient(ellipse at center,#54212b,#211019);border-color:#714047}
+.lunarNewYear .graphLines line{stroke:#efc577}
+.lunarNewYear dialog,.lunarNewYear .bgmDock{background:#29151c;border-color:#81503d;color:var(--text)}
+.lunarThemeSwitch{display:inline-flex;align-items:center;gap:6px;border:1px solid #9e704b;border-radius:20px;padding:6px 10px;background:#3b2025;color:#f1d09a;white-space:nowrap;font-size:12px}
+.lunarThemeSwitch svg{width:16px;height:16px;flex:none}
+.lunarThemeSwitch[aria-pressed=false]{background:var(--panel);color:var(--muted);border-color:var(--line)}
+@media(max-width:700px){
+  .lunarNewYear .hero:after{width:36%;opacity:.55;right:0;top:4px;height:42%;background-position:top right}
+  .lunarNewYear .heroText:before{font-size:9px;letter-spacing:1px}
+  .lunarThemeSwitch{padding:6px 8px}.lunarThemeSwitch span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.lunarNewYear .hero:after{animation:none}}
+
+.lunarNewYear .layout .art{
+  background:radial-gradient(ellipse at 65% 26%,#8e2934,#4d1723 58%,#2b131b);
+  border-color:#8d513e;
+}
+.lunarNewYear .layout .art>svg{display:none}
+.lunarNewYear .layout .art:before{
+  content:"";position:absolute;inset:0 0 24%;pointer-events:none;
+  background-image:var(--lunar-art);background-repeat:no-repeat;background-size:contain;background-position:center;
+}
+.lunarNewYear .artText{background:linear-gradient(transparent,#35121cee 45%)}
+.lunarNewYear .artText p{color:#e5c4b0}
+.lunarNewYear .panel,.lunarNewYear .tabs,.lunarNewYear .field input{background-color:var(--panel);border-color:var(--line)}
+.lunarNewYear .tabs button[aria-selected=true]{background:#69303a;color:var(--text);box-shadow:inset 0 0 0 1px #8d513e}
+.lunarNewYear header.top .lunarThemeSwitch{margin-left:auto;margin-right:14px}
+@media(max-width:760px){
+  .lunarNewYear .layout .art:before{left:47%;bottom:0}
+  .lunarNewYear .artText{background:none}
+  .lunarNewYear header.top .lunarThemeSwitch{margin-right:8px}
+}
+
+</style>
+</head><body>
 
 <!-- ▼【文案：登录页・页首（品牌名称与「返回」连结）】 -->
 <header class="top"><a class="brand" href="midnight-archive.html"><svg class="seal" viewBox="0 0 48 56" fill="none" stroke="currentColor" aria-hidden="true"><path d="M24 2 44 10v22c0 11-12 18-20 22C16 50 4 43 4 32V10z" stroke-width="2"/><path d="M13 30V20l11 10 11-10v10M15 35h18M24 11l3 5-3 5-3-5z"/></svg><span>MBTI_16<small>STARLIGHT ARCHIVE</small></span></a><a class="back" href="midnight-archive.html">← 返回档案室</a></header>
@@ -82,4 +170,20 @@ document.getElementById('adminForm').onsubmit=async e=>{e.preventDefault();showE
 /* ▼【文案：登录页・登录结果与错误提示】 */
 API.role().then(r=>{if(r.role!=='visitor'){done('目前已登录',r.role==='admin'?'身分：管理员':'身分：一般用户「'+r.nickname+'」',false);document.querySelector('#logoutBtn').hidden=false}}).catch(()=>{});
 })();
-</script></body></html>
+</script><script>
+(function(){
+  const root=document.documentElement,key='mbti16-lunar-theme';
+  const button=document.createElement('button');button.type='button';button.className='lunarThemeSwitch';
+  button.setAttribute('aria-label','切換新春外觀');
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2v4m-5 2c-5 3-5 8 0 11h10c5-3 5-8 0-11H7Zm1 0c-2 4-2 8 0 11m8-11c2 4 2 8 0 11m-4 0v4m-3-1h6" stroke-linecap="round"/></svg><span>新春外觀</span>';
+  function update(){const on=root.classList.contains('lunarNewYear');button.setAttribute('aria-pressed',String(on));button.title=on?'切換回原版外觀':'開啟新春外觀'}
+  button.addEventListener('click',()=>{
+    const on=root.classList.toggle('lunarNewYear');try{localStorage.setItem(key,on?'on':'off')}catch(e){}update();
+  });
+  const tools=document.querySelector('header.top .tools'),top=document.querySelector('header.top');
+  if(tools)tools.append(button);else if(top)top.insertBefore(button,top.querySelector('.back'));
+  update();
+})();
+</script>
+
+</body></html>
