@@ -1601,13 +1601,13 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 </style>
 <script>
 (function(){
-  const defaults={enabled:false,title:'賀歲背景音樂',src:'',volume:0.25,loop:true};
+  const defaults={enabled:false,title:'贺岁背景音乐',src:'',volume:0.25,loop:true};
   let config={...defaults},previewUrl='',previewAudio=null,autoPending=false;
   const audio=document.createElement('audio');audio.preload='none';document.body.append(audio);
-  const dock=document.createElement('aside');dock.className='bgmDock';dock.hidden=true;dock.setAttribute('aria-label','背景音樂播放器');
-  dock.innerHTML='<div class="bgmDockRow"><button class="secondary" type="button" data-bgm-toggle aria-pressed="false">▶ 播放音樂</button><span data-bgm-title></span><label>音量 <input type="range" min="0" max="100" aria-label="音樂音量" data-bgm-volume></label></div><div class="bgmStatus" role="status" data-bgm-message></div>';
+  const dock=document.createElement('aside');dock.className='bgmDock';dock.hidden=true;dock.setAttribute('aria-label','背景音乐播放器');
+  dock.innerHTML='<div class="bgmDockRow"><span class="bgmNowPlaying">♪ 背景音乐</span><span data-bgm-title></span><label>音量 <input type="range" min="0" max="100" aria-label="音乐音量" data-bgm-volume></label></div><div class="bgmStatus" role="status" data-bgm-message></div>';
   document.body.append(dock);
-  const toggle=dock.querySelector('[data-bgm-toggle]'),volume=dock.querySelector('[data-bgm-volume]'),message=dock.querySelector('[data-bgm-message]');
+  const volume=dock.querySelector('[data-bgm-volume]'),message=dock.querySelector('[data-bgm-message]');
   function validSource(value){
     const src=String(value||'').trim();if(!src)return '';
     try{const url=new URL(src,location.href);return ['http:','https:'].includes(url.protocol)?src:''}catch(e){return ''}
@@ -1620,17 +1620,15 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
     if(src&&audio.getAttribute('src')!==src)audio.setAttribute('src',src);
     if(!src||!config.enabled)audio.pause();
   }
-  function playing(on){toggle.textContent=on?'Ⅱ 暫停音樂':'▶ 播放音樂';toggle.setAttribute('aria-pressed',String(on))}
-  audio.addEventListener('play',()=>{playing(true);message.textContent=''});
-  audio.addEventListener('pause',()=>playing(false));audio.addEventListener('ended',()=>playing(false));
-  audio.addEventListener('error',()=>{playing(false);message.textContent='音樂無法載入，請稍後再試。'});
+  audio.addEventListener('play',()=>{message.textContent=''});
+  audio.addEventListener('error',()=>{message.textContent='音乐无法加载，请稍后再试。'});
   function tryAutoPlay(){
     if(!autoPending||!config.enabled||!validSource(config.src))return;
     const attempt=audio.play();
     if(attempt)attempt.then(()=>{autoPending=false;message.textContent=''}).catch(err=>{
       if(!autoPending)return;
-      if(err?.name==='NotAllowedError'){message.textContent='瀏覽器暫時阻擋自動播放，點一下頁面即可重試。';}
-      else{autoPending=false;message.textContent='無法播放音樂，請確認音檔是否可用。';}
+      if(err?.name==='NotAllowedError'){message.textContent='浏览器暂时阻止自动播放，点击页面即可重试。';}
+      else{autoPending=false;message.textContent='无法播放音乐，请确认音频文件是否可用。';}
     });
   }
   function startAutoPlay(){
@@ -1644,18 +1642,17 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
   ['click','touchend','keydown'].forEach(type=>window.addEventListener(type,e=>{
     if(!dock.contains(e.target))tryAutoPlay();
   },{passive:true}));
-  toggle.onclick=async()=>{autoPending=false;if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){message.textContent='無法播放音樂，請稍後再試。'}};
   volume.oninput=()=>{audio.volume=Number(volume.value)/100};
   function panel(){
-    return '<details class="section box adminFold bgmPanel"><summary>背景音樂設定</summary>'+
-      '<p class="muted">設定後匯出 bgm.json，與音樂檔一起上傳 GitHub。進站時會嘗試自動播放，訪客也可暫停。</p>'+
-      '<form data-bgm-config><label class="field"><input type="checkbox" name="enabled" '+(config.enabled?'checked':'')+'> 啟用背景音樂</label>'+
-      '<label class="field">音樂名稱<input name="title" maxlength="80" value="'+escapeText(config.title)+'"></label>'+
-      '<label class="field">音樂網址或網站相對路徑<input name="src" placeholder="music/new-year.mp3" value="'+escapeText(config.src)+'"></label>'+
-      '<label class="field">預設音量（0–100）<input name="volume" type="number" min="0" max="100" value="'+Math.round(level(config.volume)*100)+'" required></label>'+
-      '<label class="field"><input name="loop" type="checkbox" '+(config.loop?'checked':'')+'> 循環播放</label>'+
-      '<label class="field">本機音檔預聽<input type="file" accept="audio/*" data-bgm-file></label>'+
-      '<div class="actions"><button type="button" class="secondary" data-bgm-preview>預聽網址</button><button type="button" class="secondary" data-bgm-stop>停止預聽</button><button class="primary" type="submit">匯出設定檔</button></div>'+
+    return '<details class="section box adminFold bgmPanel"><summary>背景音乐设置</summary>'+
+      '<p class="muted">设置后导出 bgm.json，与音乐文件一起上传 GitHub。进入网站时会尝试自动播放。</p>'+
+      '<form data-bgm-config><label class="field"><input type="checkbox" name="enabled" '+(config.enabled?'checked':'')+'> 启用背景音乐</label>'+
+      '<label class="field">音乐名称<input name="title" maxlength="80" value="'+escapeText(config.title)+'"></label>'+
+      '<label class="field">音乐网址或网站相对路径<input name="src" placeholder="music/new-year.mp3" value="'+escapeText(config.src)+'"></label>'+
+      '<label class="field">默认音量（0–100）<input name="volume" type="number" min="0" max="100" value="'+Math.round(level(config.volume)*100)+'" required></label>'+
+      '<label class="field"><input name="loop" type="checkbox" '+(config.loop?'checked':'')+'> 循环播放</label>'+
+      '<label class="field">本地音频文件试听<input type="file" accept="audio/*" data-bgm-file></label>'+
+      '<div class="actions"><button type="button" class="secondary" data-bgm-preview>试听网址</button><button type="button" class="secondary" data-bgm-stop>停止试听</button><button class="primary" type="submit">导出设置文件</button></div>'+
       '<p class="bgmStatus" data-bgm-status role="status"></p></form></details>';
   }
   function escapeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
