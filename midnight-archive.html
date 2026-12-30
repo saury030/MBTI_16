@@ -16,6 +16,7 @@
 
 本档案的标记一览（名称：出现次数）
   ‧ 网站标题（浏览器分页）：1
+  ‧ 载入动画：4
   ‧ 固定画面（侧边栏、页首、弹窗外框）：5
   ‧ 其他界面文字：31
   ‧ 导览列名称与页面标题：7
@@ -191,6 +192,59 @@ html.lunarNewYear body{
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('splashing')</script>
+<style>
+html.splashing{overflow:hidden}
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px;background:var(--bg,#111119);background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--gold,#d8b77a) 14%,var(--bg,#111119)) 0%,var(--bg,#111119) 62%);color:var(--text,#eee9e2);transition:opacity .45s ease,visibility .45s}
+#splash.spDone{opacity:0;visibility:hidden;pointer-events:none}
+#splash .spMark{position:relative;width:104px;height:104px}
+#splash .spRing{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;border:1px solid var(--line,#353242)}
+#splash .spOrbit{position:absolute;top:0;left:0;right:0;bottom:0;animation:spSpin 3.4s linear infinite}
+#splash .spOrbit b{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--gold,#d8b77a);box-shadow:0 0 12px var(--gold,#d8b77a)}
+#splash .spOrbit b:nth-child(1){transform:rotate(0deg) translateY(-52px)}
+#splash .spOrbit b:nth-child(2){transform:rotate(120deg) translateY(-52px)}
+#splash .spOrbit b:nth-child(3){transform:rotate(240deg) translateY(-52px)}
+#splash .spCore{position:absolute;left:0;right:0;top:50%;margin-top:-22px;font-size:38px;line-height:44px;color:var(--gold,#d8b77a);text-shadow:0 0 18px var(--gold,#d8b77a);animation:spPulse 1.8s ease-in-out infinite}
+#splash .spLantern{display:none;transform-origin:50% 8%;animation:spSwing 2.2s ease-in-out infinite}
+html.lunarNewYear #splash .spStar{display:none}
+html.lunarNewYear #splash .spLantern{display:block}
+#splash h1{margin:6px 0 0;font:600 clamp(26px,5vw,36px)/1.2 var(--serif,Georgia,serif);letter-spacing:.28em;text-indent:.28em;color:var(--text,#eee9e2)}
+#splash .spSub{font-size:11px;letter-spacing:.34em;text-indent:.34em;color:var(--gold,#d8b77a)}
+#splash .spBar{width:min(220px,60vw);height:3px;border-radius:3px;overflow:hidden;background:var(--line,#353242);margin-top:6px}
+#splash .spBar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold,#d8b77a),transparent);animation:spSlide 1.4s ease-in-out infinite}
+#splash .spHint{min-height:20px;font-size:13px;color:var(--muted,#aaa5b7)}
+#splash .spDots::after{content:'';animation:spDots 1.5s steps(4,end) infinite}
+#splash .spSkip{margin-top:4px;background:transparent;border:1px solid var(--line,#353242);color:var(--muted,#aaa5b7);border-radius:999px;padding:6px 16px;cursor:pointer}
+#splash .spSkip[hidden]{display:none}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spPulse{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+@keyframes spSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes spSlide{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+@keyframes spDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+</style>
+<div id="splash" role="status" aria-live="polite">
+<div class="spMark"><div class="spRing"></div><div class="spOrbit"><b></b><b></b><b></b></div><span class="spCore spStar" aria-hidden="true">✦</span><span class="spCore spLantern" aria-hidden="true">🏮</span></div>
+<!-- ▼【文案：载入动画】 -->
+<h1>星光学园</h1>
+<div class="spSub">STARLIGHT ARCHIVE</div>
+<div class="spBar"><i></i></div>
+<!-- ▼【文案：载入动画】 -->
+<div class="spHint"><span id="spMsg">正在打开档案室</span><span class="spDots"></span></div>
+<!-- ▼【文案：载入动画】 -->
+<button type="button" class="spSkip" id="spSkip" hidden>跳过等待</button>
+</div>
+<script>
+(function(){
+  var t0=performance.now(),el=document.getElementById('splash'),done=false;
+  function hide(){if(done||!el)return;done=true;el.classList.add('spDone');document.documentElement.classList.remove('splashing');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)}
+  window.splashDone=function(){setTimeout(hide,Math.max(0,3000-(performance.now()-t0)))};
+  /* ▼【文案：载入动画】 */
+  setTimeout(function(){var m=document.getElementById('spMsg');if(m&&!done)m.textContent='网络较慢，仍在努力连接'},10000);
+  setTimeout(function(){var b=document.getElementById('spSkip');if(b&&!done)b.hidden=false},20000);
+  document.getElementById('spSkip').onclick=hide;
+  setTimeout(hide,40000);
+})();
+</script>
 <div class="shell">
 <aside class="side" id="sidebar"><div class="brand"><div id="brandSeal"></div><div><strong>MBTI_16</strong><small>STARLIGHT ARCHIVE</small></div></div>
 <!-- ▼【文案：固定画面（侧边栏、页首、弹窗外框）】 -->
@@ -1422,7 +1476,7 @@ on('change',async e=>{const s=e.target;if(s.id==='imgAll'){document.querySelecto
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LOADING&&!dialog.open&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))refresh().catch(()=>{})});
 render();
 /* ▼【文案：其他界面文字】 */
-load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.innerHTML='<div class="empty">无法连线到数据库，请稍后再试。<br><small>'+esc(err.message)+'</small></div>'});
+load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.innerHTML='<div class="empty">无法连线到数据库，请稍后再试。<br><small>'+esc(err.message)+'</small></div>'}).finally(()=>{if(window.splashDone)splashDone()});
 })();
 </script>
 <style>
