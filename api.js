@@ -102,6 +102,12 @@ window.MBTI = {
   async codes() { return ok(await sb.from('daily_codes').select('*').order('created_at', { ascending: false }).limit(10)); },
   rotateCode: async () => ok(await sb.rpc('rotate_code')),
   revokeCode: async id => ok(await sb.from('daily_codes').update({ revoked: true }).eq('id', id)),
+  async homeTips() { return ok(await sb.from('home_tips').select('*').order('created_at', { ascending: false })); },
+  async saveHomeTip(p) {
+    const row = { title: p.title, content: p.content, updated_at: new Date().toISOString() };
+    return ok(p.id ? await sb.from('home_tips').update(row).eq('id', p.id) : await sb.from('home_tips').insert(row));
+  },
+  deleteHomeTip: async id => ok(await sb.from('home_tips').delete().eq('id', id)),
   async savePost(p) {
     const row = { title: p.title, category: p.category || '', summary: p.summary || '', content: p.content, kind: p.kind ?? 0, tags: p.tags ?? [], admin_only: !!p.admin_only };
     return ok(p.id ? await sb.from('posts').update(row).eq('id', p.id) : await sb.from('posts').insert(row));
