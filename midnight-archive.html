@@ -1787,6 +1787,8 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 (function(){
   const TIP_TAG='__mbti16_home_tip__';
   const isTip=p=>Array.isArray(p?.tags)&&p.tags.includes(TIP_TAG);
+  const originalAdminPostRows=adminPostRows;
+  adminPostRows=function(list){return originalAdminPostRows(list.filter(p=>!isTip(p)))};
   let currentTipId=null;
   const baseCards=cards;
   cards=function(list){return baseCards(list.filter(p=>!isTip(p)))};
