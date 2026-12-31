@@ -1792,6 +1792,24 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
   let currentTipId=null;
   const baseCards=cards;
   cards=function(list){return baseCards(list.filter(p=>!isTip(p)))};
+  // Tips 只允许出现在首页提示框；论坛/刊物页与文章内页均排除。
+  const baseForumPage=forumPage;
+  forumPage=function(){
+    const all=data.posts;
+    data.posts=all.filter(p=>!isTip(p));
+    try{return baseForumPage()}finally{data.posts=all}
+  };
+  const basePostView=postView;
+  postView=function(){
+    if(data.posts.some(p=>p.id===selected&&isTip(p)))return '<p>找不到文章。</p>';
+    return basePostView();
+  };
+  const baseTagCatalog=tagCatalog;
+  tagCatalog=function(all=false,scope='articles'){
+    const original=data.posts;
+    data.posts=original.filter(p=>!isTip(p));
+    try{return baseTagCatalog(all,scope)}finally{data.posts=original}
+  };
   const baseHome=home;
   home=function(){
     const tips=data.posts.filter(isTip);
