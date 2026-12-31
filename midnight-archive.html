@@ -1221,11 +1221,11 @@ async function load(){
   if(ROLE.role!=='admin')ADMIN_DISPLAY_OVERRIDE=null;
   else if(ADMIN_DISPLAY_OVERRIDE!==null&&adminNameFromRole()===ADMIN_DISPLAY_OVERRIDE)ADMIN_DISPLAY_OVERRIDE=null;
   IS_ADMIN=ROLE.role==='admin';IS_MEMBER=ROLE.role!=='visitor';
-  const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
+  const [posts,pubs,comments,questions,edges,topics,tagNames,files,clues,avs,roster,homeTips]=await Promise.all([API.posts(),API.publications(),API.allComments(),API.questions(),API.edges(),API.topics(),API.tagNames(),API.archiveFiles(),API.storyClues(),API.avatars(),API.roster(),API.homeTips()]);AV=avs;CH={};roster.forEach(r=>{CH[r.id]=r});types.length=0;roster.forEach(r=>{types.push(r.id);traits[r.id]=TRAITS0[r.mbti]});
   let chars={},mine=[],pend=null;
   if(ROLE.role!=='visitor'){try{chars=await API.characters()}catch(e){}mine=await API.mine();if(ROLE.role==='admin'){pend=await API.pending();CODES=await API.codes()}}
   PROF=chars;factionDataAvailable=ROLE.role!=='visitor';const pubPosts=pubs.map(i=>({id:num(i.id),title:i.title,content:i.content,summary:strip(i.content).slice(0,110),author:i.author,date:day(i.created_at),category:i.category||'',kind:3,tags:i.tags||[],admin_only:!!i.admin_only,kindOfSubmission:'publication'}));
-  data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),
+  data={posts:[...posts,...pubPosts].sort((a,b)=>String(b.date).localeCompare(String(a.date))),homeTips:homeTips.map(t=>({...t,id:num(t.id)})),
     comments:comments.map(c=>({id:num(c.id),postId:c.parentId?num(c.parentId):c.postId,author:c.author,content:c.content,date:c.date})),
     questions:questions.map(q=>({...q,id:num(q.id),answers:q.answers.map(a=>({...a,id:num(a.id)}))})),
     characters:chars,graphEdges:edges.map(e=>({a:e.a,b:e.b,label:e.label})),
@@ -1785,103 +1785,40 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 </style>
 <script>
 (function(){
-  const TIP_TAG='__mbti16_home_tip__';
-  const isTip=p=>Array.isArray(p?.tags)&&p.tags.includes(TIP_TAG);
-  const originalAdminPostRows=adminPostRows;
-  adminPostRows=function(list){return originalAdminPostRows(list.filter(p=>!isTip(p)))};
   let currentTipId=null;
-  const baseCards=cards;
-  cards=function(list){return baseCards(list.filter(p=>!isTip(p)))};
-  // Tips 只允许出现在首页提示框；论坛/刊物页与文章内页均排除。
-  const baseForumPage=forumPage;
-  forumPage=function(){
-    const all=data.posts;
-    data.posts=all.filter(p=>!isTip(p));
-    try{return baseForumPage()}finally{data.posts=all}
-  };
-  const basePostView=postView;
-  postView=function(){
-    if(data.posts.some(p=>p.id===selected&&isTip(p)))return '<p>找不到文章。</p>';
-    return basePostView();
-  };
-  const baseTagCatalog=tagCatalog;
-  tagCatalog=function(all=false,scope='articles'){
-    const original=data.posts;
-    data.posts=original.filter(p=>!isTip(p));
-    try{return baseTagCatalog(all,scope)}finally{data.posts=original}
-  };
   const baseHome=home;
   home=function(){
-    const tips=data.posts.filter(isTip);
+    const tips=data.homeTips||[];
     if(!tips.some(p=>p.id===currentTipId))currentTipId=null;
     if(currentTipId===null&&tips.length)currentTipId=tips[Math.floor(Math.random()*tips.length)].id;
-    const tip=tips.find(p=>p.id===currentTipId);
-    const html=baseHome();
-    const block=tip
-      ?'<aside class="homeTip"><div class="homeTipHead">✦ ARCHIVE NOTE · 小小档案</div><div class="homeTipTitle">'+esc(tip.title)+'</div><p>'+esc(tip.content)+'</p></aside>'
-      :'<aside class="homeTip"><div class="homeTipHead">✦ ARCHIVE NOTE · 小小档案</div><p class="homeTipEmpty">这里暂时没有小故事，之后会慢慢收集起来。</p></aside>';
-    return html.replace('</section>', '</section>'+block);
+    const tip=tips.find(p=>p.id===currentTipId),html=baseHome();
+    const block=tip?'<aside class="homeTip"><div class="homeTipHead">✦ ARCHIVE NOTE · 小小档案</div><div class="homeTipTitle">'+esc(tip.title)+'</div><p>'+esc(tip.content)+'</p></aside>':'<aside class="homeTip"><div class="homeTipHead">✦ ARCHIVE NOTE · 小小档案</div><p class="homeTipEmpty">这里暂时没有小故事，之后会慢慢收集起来。</p></aside>';
+    return html.replace('</section>','</section>'+block);
   };
   const baseNavigate=navigate;
-  navigate=function(p,id=null){
-    if(p==='home'&&page!=='home')currentTipId=null;
-    return baseNavigate(p,id);
-  };
-
+  navigate=function(p,id=null){if(p==='home'&&page!=='home')currentTipId=null;return baseNavigate(p,id)};
   function tipManager(){
-    const tips=data.posts.filter(isTip);
-    return '<details class="section box adminFold" open><summary>首页小故事 · '+tips.length+' 则</summary>'+
-      '<p class="muted">这些内容会随机出现在首页。建议写轻松的小插曲、幕后趣事或无伤大雅的设定补充。</p>'+
-      '<button class="primary" type="button" data-home-tip-new>＋ 新增小故事</button>'+
-      '<div class="adminTipRows">'+(tips.length?tips.map(p=>
-        '<div class="adminTipRow"><span><b>'+esc(p.title)+'</b><br><small class="muted">'+esc(String(p.content||'').slice(0,100))+'</small></span>'+
-        '<div class="actions"><button class="secondary" type="button" data-home-tip-edit="'+p.id+'">编辑</button>'+
-        '<button class="secondary" type="button" data-home-tip-delete="'+p.id+'">删除</button></div></div>'
-      ).join(''):'<p class="muted">目前还没有小故事。</p>')+'</div></details>';
+    const tips=data.homeTips||[];
+    return '<details class="section box adminFold" open><summary>首页小故事 · '+tips.length+' 则</summary><p class="muted">这些内容会随机出现在首页。建议写轻松的小插曲、幕后趣事或无伤大雅的设定补充。</p><button class="primary" type="button" data-home-tip-new>＋ 新增小故事</button><div class="adminTipRows">'+(tips.length?tips.map(p=>'<div class="adminTipRow"><span><b>'+esc(p.title)+'</b><br><small class="muted">'+esc(String(p.content||'').slice(0,100))+'</small></span><div class="actions"><button class="secondary" type="button" data-home-tip-edit="'+p.id+'">编辑</button> <button class="secondary" type="button" data-home-tip-delete="'+p.id+'">删除</button></div></div>').join(''):'<p class="muted">目前还没有小故事。</p>')+'</div></details>';
   }
   const baseAdmin=admin;
   admin=function(){return baseAdmin().replace('<h1 class="pageTitle">编辑面板</h1>','<h1 class="pageTitle">编辑面板</h1>'+tipManager())};
-
   function tipEditor(id){
-    const p=id?data.posts.find(x=>x.id===id&&isTip(x)):null;
-    if(id&&!p){toast('找不到这则小故事');return}
-    modal(id?'编辑首页小故事':'新增首页小故事',
-      '<form data-home-tip-form="'+(id||'')+'">'+
-      '<label class="field">故事标题<input name="title" required maxlength="80" value="'+esc(p?.title||'')+'" placeholder="例如：档案室里的小秘密"></label>'+
-      '<label class="field">故事内容<textarea name="content" required maxlength="2000" placeholder="写下一则轻松、无伤大雅的小故事…">'+esc(p?.content||'')+'</textarea></label>'+
-      '<p class="notice">保存后会立即加入首页随机显示的内容。</p><button class="primary" type="submit">储存小故事</button></form>');
+    const p=id?(data.homeTips||[]).find(x=>x.id===id):null;if(id&&!p){toast('找不到这则小故事');return}
+    modal(id?'编辑首页小故事':'新增首页小故事','<form data-home-tip-form="'+(id||'')+'"><label class="field">故事标题<input name="title" required maxlength="80" value="'+esc(p?.title||'')+'" placeholder="例如：档案室里的小秘密"></label><label class="field">故事内容<textarea name="content" required maxlength="2000" placeholder="写下一则轻松、无伤大雅的小故事…">'+esc(p?.content||'')+'</textarea></label><p class="notice">保存后会立即加入首页随机显示的内容。</p><button class="primary" type="submit">储存小故事</button></form>');
   }
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-home-tip-new')){e.preventDefault();e.stopImmediatePropagation();tipEditor();return}
     if(b.dataset.homeTipEdit){e.preventDefault();e.stopImmediatePropagation();tipEditor(Number(b.dataset.homeTipEdit));return}
-    if(b.dataset.homeTipDelete){
-      e.preventDefault();e.stopImmediatePropagation();
-      const id=Number(b.dataset.homeTipDelete);
-      modal('删除首页小故事','<p>确定删除这则小故事吗？</p><button class="primary" type="button" data-home-tip-confirm="'+id+'">确认删除</button>');
-      return;
-    }
-    if(b.dataset.homeTipConfirm){
-      e.preventDefault();e.stopImmediatePropagation();
-      try{await window.MBTI.deletePost(Number(b.dataset.homeTipConfirm));dialog.close();await location.reload()}
-      catch(err){toast(err.message||'删除失败')}
-      return;
-    }
-    if(b.classList.contains('adminTab')){
-      e.preventDefault();e.stopImmediatePropagation();
-      const root=b.closest('.adminWorkspace');if(!root)return;
-      root.querySelectorAll('.adminTab').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on))});
-      root.querySelectorAll('.adminPane').forEach(x=>x.hidden=x.dataset.adminPane!==b.dataset.adminTab);
-    }
+    if(b.dataset.homeTipDelete){e.preventDefault();e.stopImmediatePropagation();const id=Number(b.dataset.homeTipDelete);modal('删除首页小故事','<p>确定删除这则小故事吗？</p><button class="primary" type="button" data-home-tip-confirm="'+id+'">确认删除</button>');return}
+    if(b.dataset.homeTipConfirm){e.preventDefault();e.stopImmediatePropagation();try{await window.MBTI.deleteHomeTip(Number(b.dataset.homeTipConfirm));dialog.close();await location.reload()}catch(err){toast(err.message||'删除失败')}return}
+    if(b.classList.contains('adminTab')){e.preventDefault();e.stopImmediatePropagation();const root=b.closest('.adminWorkspace');if(!root)return;root.querySelectorAll('.adminTab').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on))});root.querySelectorAll('.adminPane').forEach(x=>x.hidden=x.dataset.adminPane!==b.dataset.adminTab)}
   },true);
   document.addEventListener('submit',async e=>{
-    const f=e.target;if(!f.matches('[data-home-tip-form]'))return;
-    e.preventDefault();e.stopImmediatePropagation();
+    const f=e.target;if(!f.matches('[data-home-tip-form]'))return;e.preventDefault();e.stopImmediatePropagation();
     const v=Object.fromEntries(new FormData(f)),id=f.dataset.homeTipForm?Number(f.dataset.homeTipForm):null;
-    try{
-      await window.MBTI.savePost({id,title:String(v.title||'').trim(),category:'公告',summary:String(v.content||'').trim().slice(0,130),content:String(v.content||'').trim(),kind:0,tags:[TIP_TAG],admin_only:false});
-      dialog.close();await location.reload();
-    }catch(err){toast(err.message||'储存失败')}
+    try{await window.MBTI.saveHomeTip({id,title:String(v.title||'').trim(),content:String(v.content||'').trim()});dialog.close();await location.reload()}catch(err){toast(err.message||'储存失败')}
   },true);
 
   function categorize(el){
