@@ -236,6 +236,11 @@ html.lunarNewYear body{
 #eggViewfinder .eggCorner{position:absolute;width:22px;height:22px;border:3px solid #fff}
 #eggViewfinder .tl{left:-2px;top:-2px;border-right:0;border-bottom:0}#eggViewfinder .tr{right:-2px;top:-2px;border-left:0;border-bottom:0}#eggViewfinder .bl{left:-2px;bottom:-2px;border-right:0;border-top:0}#eggViewfinder .br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #eggViewfinder .eggViewHint{position:absolute;top:calc(50% + min(21vh,150px) + 18px);left:50%;transform:translateX(-50%);color:#fff;background:#0009;padding:7px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
+#eggViewfinder .eggEyeGlow{position:fixed;z-index:3;pointer-events:none;border-radius:50%;overflow:hidden}
+#eggViewfinder .eggEyeGlow::before,#eggViewfinder .eggEyeGlow::after{content:"";position:absolute;top:37%;width:17%;height:10%;border-radius:50%;background:#ff152d;filter:blur(5px);box-shadow:0 0 7px 3px #ff1838,0 0 17px 7px #c00025;animation:eggEyePulse 1.8s ease-in-out infinite alternate}
+#eggViewfinder .eggEyeGlow::before{left:27%}
+#eggViewfinder .eggEyeGlow::after{right:27%}
+@keyframes eggEyePulse{from{opacity:.55;transform:scale(.82)}to{opacity:1;transform:scale(1.18)}}
 /* 桌面版扩大取景范围；线索判定后续应使用取景框相对坐标 */
 @media (min-width:761px){
   #eggViewfinder .eggFrame{width:min(65vw,900px);height:min(65vh,600px)}
@@ -1934,6 +1939,20 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
      v.innerHTML='<div class="eggFrame" aria-hidden="true"><i class="eggCorner tl"></i><i class="eggCorner tr"></i><i class="eggCorner bl"></i><i class="eggCorner br"></i></div><div class="eggViewHint">取景框已展开 · 还没有发现可拍摄的线索</div><button type="button" aria-label="收起取景框">✕ 收起相机</button>';
      document.body.append(v);v.querySelector('button').addEventListener('click',closeView);
      v.addEventListener('click',e=>{if(e.target===v)closeView()});
+   }
+   // 第一份隐藏线索：只有已登入且当前角色为五十岚夏茉时，取景框才显示眼部红光。
+   v.querySelector('.eggEyeGlow')?.remove();
+   const intro=document.querySelector('#characterIntro');
+   const heading=intro?.querySelector('h2')?.textContent||'';
+   if(typeof IS_MEMBER!=='undefined'&&IS_MEMBER&&heading.includes('五十岚夏茉')){
+     const portrait=intro.querySelector('.portrait');
+     if(portrait){
+       const r=portrait.getBoundingClientRect(),glow=document.createElement('div');
+       glow.className='eggEyeGlow';glow.setAttribute('aria-hidden','true');
+       glow.style.left=r.left+'px';glow.style.top=r.top+'px';
+       glow.style.width=r.width+'px';glow.style.height=r.height+'px';
+       v.append(glow);
+     }
    }
    v.hidden=false;
  }
