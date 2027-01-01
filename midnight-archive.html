@@ -203,7 +203,7 @@ html.lunarNewYear body{
   background:conic-gradient(var(--gold) 0turn,transparent 0turn);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
   mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-  animation:eggHoldProgress .9s linear forwards;
+  animation:eggHoldProgress 1.5s linear forwards;
   pointer-events:none;
 }
 @keyframes eggHoldProgress{
@@ -211,6 +211,9 @@ html.lunarNewYear body{
   to{background:conic-gradient(var(--gold) 1turn,transparent 1turn)}
 }
 /* iOS：避免長按目標頭像時跳出圖片儲存／拷貝選單 */
+#characterIntro .portrait,
+#characterIntro .portrait *,
+#characterIntro .portrait img,
 .graphNode[data-graph-node],
 .graphNode[data-graph-node] .portrait,
 .graphNode[data-graph-node] .portrait *,
@@ -1906,7 +1909,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 <script>
 /* 游祤楠隐藏相机：仅前端触发，不写入数据库 */
 (()=>{
- const NAME='游祤楠',HOLD_MS=900,MOVE_LIMIT=14;
+ const NAME='游祤楠',HOLD_MS=1500,MOVE_LIMIT=14;
  let timer=null,origin=null,activeNode=null,drop=null,owned=false,suppressClick=null;
  const nodeFrom=e=>e.target.closest?.('#characterIntro .portrait');
  // 只在上方角色资料卡当前显示游祤楠时触发，避开关系图的选取按钮。
