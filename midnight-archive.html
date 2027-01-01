@@ -236,6 +236,11 @@ html.lunarNewYear body{
 #eggViewfinder .eggCorner{position:absolute;width:22px;height:22px;border:3px solid #fff}
 #eggViewfinder .tl{left:-2px;top:-2px;border-right:0;border-bottom:0}#eggViewfinder .tr{right:-2px;top:-2px;border-left:0;border-bottom:0}#eggViewfinder .bl{left:-2px;bottom:-2px;border-right:0;border-top:0}#eggViewfinder .br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #eggViewfinder .eggViewHint{position:absolute;top:calc(50% + min(21vh,150px) + 18px);left:50%;transform:translateX(-50%);color:#fff;background:#0009;padding:7px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
+/* 桌面版扩大取景范围；线索判定后续应使用取景框相对坐标 */
+@media (min-width:761px){
+  #eggViewfinder .eggFrame{width:min(65vw,900px);height:min(65vh,600px)}
+  #eggViewfinder .eggViewHint{top:calc(50% + min(32.5vh,300px) + 18px)}
+}
 #eggViewfinder button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));border:1px solid #fff8;background:#0009;color:#fff;border-radius:999px;padding:8px 15px}
 </style>
 </head>
