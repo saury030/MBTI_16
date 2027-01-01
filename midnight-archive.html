@@ -1874,20 +1874,79 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 </script>
 
 <script>
-/* 游祤楠隐藏相机：长按掉落、拾取后可开启取景框 */
+/* 游祤楠隐藏相机：仅前端触发，不写入数据库 */
 (()=>{
- const NAME='游祤楠',HOLD_MS=900,MOVE_LIMIT=12;
- let timer=null,origin=null,activeNode=null,drop=null,owned=false,viewOpen=false;
+ const NAME='游祤楠',HOLD_MS=900,MOVE_LIMIT=14;
+ let timer=null,origin=null,activeNode=null,drop=null,owned=false,suppressClick=null;
  const nodeFrom=e=>e.target.closest?.('[data-graph-node]');
- const isTarget=b=>b&&typeof cname==='function'&&cname(b.dataset.graphNode)===NAME;
- function closeView(){const v=document.getElementById('eggViewfinder');if(v)v.hidden=true;viewOpen=false}
- function openView(){if(!owned)return;let v=document.getElementById('eggViewfinder');if(!v){v=document.createElement('div');v.id='eggViewfinder';v.hidden=true;v.innerHTML='<div class="eggFrame"><i class="eggCorner tl"></i><i class="eggCorner tr"></i><i class="eggCorner bl"></i><i class="eggCorner br"></i></div><div class="eggViewHint">取景框已展开 · 还没有发现可拍摄的线索</div><button type="button" aria-label="关闭取景框">✕ 收起相机</button>';document.body.append(v);v.querySelector('button').addEventListener('click',closeView)}v.hidden=false;viewOpen=true}
- function pickup(){if(!drop)return;drop.remove();drop=null;owned=true;let b=document.getElementById('eggCamDock');if(!b){b=document.createElement('button');b.id='eggCamDock';b.type='button';b.textContent='📷';b.setAttribute('aria-label','打开相机取景框');b.addEventListener('click',openView);document.body.append(b)}b.hidden=false;if(typeof toast==='function')toast('获得了相机！点右下角的 📷 展开取景框')}
- function dropCamera(node){if(owned||drop)return;const r=node.getBoundingClientRect();drop=document.createElement('button');drop.id='eggDropCam';drop.type='button';drop.setAttribute('aria-label','捡起相机');drop.innerHTML='📷<small>捡起相机</small>';drop.style.left=Math.max(8,Math.min(innerWidth-62,r.left+r.width/2-27))+'px';drop.style.top=Math.min(innerHeight-100,r.bottom+8)+'px';drop.addEventListener('click',pickup,{once:true});document.body.append(drop);if(typeof toast==='function')toast('哐当——游祤楠的头像旁掉出了什么东西？')}
- function cancel(){if(timer)clearTimeout(timer);timer=null;if(activeNode){activeNode.classList.remove('eggHolding');activeNode.style.removeProperty('--egg-progress')}origin=null;activeNode=null}
- document.addEventListener('pointerdown',e=>{const b=nodeFrom(e);if(!isTarget(b)||e.button>0||owned)return;cancel();activeNode=b;origin={x:e.clientX,y:e.clientY};b.classList.add('eggHolding');timer=setTimeout(()=>{const target=activeNode;if(!target)return;target.disabled=true;setTimeout(()=>{target.disabled=false},750);cancel();try{navigator.vibrate?.(35)}catch(_){}dropCamera(target)},HOLD_MS)},true);
- document.addEventListener('pointermove',e=>{if(!origin)return;if(Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>MOVE_LIMIT)cancel()},true);
- ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,cancel,true));
+ // graph node 的 data-graph-node 是人物资料键；透过现有 cname() 对应资料库显示名称。
+ const isTarget=b=>!!(b&&typeof cname==='function'&&cname(b.dataset.graphNode)===NAME);
+ function cancel(){
+   if(timer!==null)clearTimeout(timer);
+   timer=null;
+   if(activeNode)activeNode.classList.remove('eggHolding');
+   origin=null;activeNode=null;
+ }
+ function closeView(){const v=document.getElementById('eggViewfinder');if(v)v.hidden=true}
+ function openView(){
+   if(!owned)return;
+   let v=document.getElementById('eggViewfinder');
+   if(!v){
+     v=document.createElement('div');v.id='eggViewfinder';v.hidden=true;
+     v.innerHTML='<div class="eggFrame" aria-hidden="true"><i class="eggCorner tl"></i><i class="eggCorner tr"></i><i class="eggCorner bl"></i><i class="eggCorner br"></i></div><div class="eggViewHint">取景框已展开 · 还没有发现可拍摄的线索</div><button type="button" aria-label="收起取景框">✕ 收起相机</button>';
+     document.body.append(v);v.querySelector('button').addEventListener('click',closeView);
+     v.addEventListener('click',e=>{if(e.target===v)closeView()});
+   }
+   v.hidden=false;
+ }
+ function pickup(){
+   if(!drop)return;
+   drop.remove();drop=null;owned=true;
+   let b=document.getElementById('eggCamDock');
+   if(!b){
+     b=document.createElement('button');b.id='eggCamDock';b.type='button';b.textContent='📷';
+     b.setAttribute('aria-label','打开相机取景框');b.title='打开相机取景框';
+     b.addEventListener('click',openView);document.body.append(b);
+   }
+   b.hidden=false;
+   if(typeof toast==='function')toast('获得了相机！点右下角的 📷 展开取景框');
+ }
+ function dropCamera(node){
+   if(owned||drop)return;
+   const r=node.getBoundingClientRect();
+   drop=document.createElement('button');drop.id='eggDropCam';drop.type='button';
+   drop.setAttribute('aria-label','捡起相机');drop.innerHTML='📷<small>捡起相机</small>';
+   drop.style.left=Math.max(8,Math.min(innerWidth-62,r.left+r.width/2-27))+'px';
+   drop.style.top=Math.max(8,Math.min(innerHeight-82,r.bottom+8))+'px';
+   drop.addEventListener('click',pickup,{once:true});document.body.append(drop);
+   if(typeof toast==='function')toast('哐当——游祤楠的头像旁掉出了什么东西？');
+ }
+ document.addEventListener('pointerdown',e=>{
+   const b=nodeFrom(e);
+   if(!isTarget(b)||e.button>0||owned||drop||e.isPrimary===false)return;
+   cancel();activeNode=b;origin={x:e.clientX,y:e.clientY};
+   b.classList.add('eggHolding');
+   timer=setTimeout(()=>{
+     const target=activeNode;
+     if(!target)return;
+     cancel();
+     suppressClick=target;
+     try{navigator.vibrate?.(35)}catch(_){}
+     dropCamera(target);
+   },HOLD_MS);
+ },true);
+ document.addEventListener('pointermove',e=>{
+   if(!origin)return;
+   if(Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>MOVE_LIMIT)cancel();
+ },true);
+ ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,cancel,true));
+ window.addEventListener('blur',cancel);
+ document.addEventListener('click',e=>{
+   if(!suppressClick)return;
+   const b=nodeFrom(e);
+   if(b===suppressClick){e.preventDefault();e.stopImmediatePropagation()}
+   suppressClick=null;
+ },true);
  document.addEventListener('contextmenu',e=>{if(isTarget(nodeFrom(e)))e.preventDefault()},true);
 })();
 </script>
