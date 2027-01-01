@@ -1923,8 +1923,8 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
  const NAME='游祤楠',HOLD_MS=900,MOVE_LIMIT=14;
  let timer=null,origin=null,activeNode=null,drop=null,owned=false,suppressClick=null;
  const nodeFrom=e=>e.target.closest?.('[data-graph-node]');
- // graph node 的 data-graph-node 是人物资料键；透过现有 cname() 对应资料库显示名称。
- const isTarget=b=>!!(b&&typeof cname==='function'&&cname(b.dataset.graphNode)===NAME);
+ // 这个脚本独立于主程式的作用域，不能直接读取主程式内的 cname()；改从节点现有的显示名称辨识目标。
+ const isTarget=b=>!!(b&&b.matches?.('[data-graph-node]')&&b.querySelector('.portrait + span, span')?.textContent.trim()===NAME);
  function cancel(){
    if(timer!==null)clearTimeout(timer);
    timer=null;
