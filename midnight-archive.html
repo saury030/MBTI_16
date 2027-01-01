@@ -236,11 +236,6 @@ html.lunarNewYear body{
 #eggViewfinder .eggCorner{position:absolute;width:22px;height:22px;border:3px solid #fff}
 #eggViewfinder .tl{left:-2px;top:-2px;border-right:0;border-bottom:0}#eggViewfinder .tr{right:-2px;top:-2px;border-left:0;border-bottom:0}#eggViewfinder .bl{left:-2px;bottom:-2px;border-right:0;border-top:0}#eggViewfinder .br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #eggViewfinder .eggViewHint{position:absolute;top:calc(50% + min(21vh,150px) + 18px);left:50%;transform:translateX(-50%);color:#fff;background:#0009;padding:7px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
-#eggViewfinder .eggEyeGlow{position:fixed;z-index:3;pointer-events:none}
-#eggViewfinder .eggEyeGlow::before,#eggViewfinder .eggEyeGlow::after{content:"";position:absolute;top:45%;width:9%;height:4.5%;border-radius:50%;background:#ff152d;filter:blur(6px);box-shadow:0 0 8px 4px #ff1838,0 0 20px 9px #c00025;animation:eggEyePulse 1.8s ease-in-out infinite alternate}
-#eggViewfinder .eggEyeGlow::before{left:36%}
-#eggViewfinder .eggEyeGlow::after{left:55%}
-@keyframes eggEyePulse{from{opacity:.55;transform:scale(.82)}to{opacity:1;transform:scale(1.18)}}
 /* 桌面版扩大取景范围；线索判定后续应使用取景框相对坐标 */
 @media (min-width:761px){
   #eggViewfinder .eggFrame{width:min(65vw,900px);height:min(65vh,600px)}
@@ -1940,33 +1935,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
      document.body.append(v);v.querySelector('button').addEventListener('click',closeView);
      v.addEventListener('click',e=>{if(e.target===v)closeView()});
    }
-   // 第一份隐藏线索：以实际立绘图片定位；等取景框显示后再读取位置，避免 iOS 隐藏层布局偏移。
-   v.querySelector('.eggEyeGlow')?.remove();
-   const intro=document.querySelector('#characterIntro');
-   const heading=intro?.querySelector('h2')?.textContent||'';
-   let eyeGlow=null,portrait=null;
-   if(typeof IS_MEMBER!=='undefined'&&IS_MEMBER&&heading.includes('五十岚夏茉')){
-     const expected=(typeof AV!=='undefined'&&typeof graphFocus!=='undefined')?AV[graphFocus]:'';
-     const all=[...document.querySelectorAll('img')].filter(img=>img.getClientRects().length&&img.complete&&img.naturalWidth>0);
-     portrait=expected?all.find(img=>img.currentSrc===expected||img.src===expected||img.src.includes(expected)):null;
-     if(!portrait){
-       const candidates=[...document.querySelectorAll('#graphDetails img,#characterIntro img,#graphStage .graphNode.focus img,.graphInfo img')].filter(img=>img.getClientRects().length&&img.complete&&img.naturalWidth>0);
-       portrait=candidates.sort((a,b)=>b.getBoundingClientRect().width*b.getBoundingClientRect().height-a.getBoundingClientRect().width*a.getBoundingClientRect().height)[0];
-     }
-     if(portrait){
-       eyeGlow=document.createElement('div');eyeGlow.className='eggEyeGlow';
-       eyeGlow.setAttribute('aria-hidden','true');v.append(eyeGlow);
-     }else if(typeof toast==='function'){toast('相机暂时无法辨识这张立绘');}
-   }
    v.hidden=false;
-   if(eyeGlow&&portrait){
-     requestAnimationFrame(()=>{
-       if(v.hidden||!eyeGlow.isConnected||!portrait.isConnected)return;
-       const r=portrait.getBoundingClientRect();
-       eyeGlow.style.left=r.left+'px';eyeGlow.style.top=r.top+'px';
-       eyeGlow.style.width=r.width+'px';eyeGlow.style.height=r.height+'px';
-     });
-   }
  }
  function pickup(){
    if(!drop)return;
