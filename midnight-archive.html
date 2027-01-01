@@ -191,38 +191,24 @@ html.lunarNewYear body{
 
 </style>
 <style>
-/* 长按相机彩蛋：围绕头像显示 0.9 秒环形进度 */
-.graphNode{position:absolute}
-.graphNode.eggHolding{z-index:8}
-.graphNode.eggHolding::before{
+/* 长按角色资料头像触发相机彩蛋：0.9 秒环形进度 */
+#characterIntro .portrait{position:relative}
+#characterIntro .portrait.eggHolding{z-index:3;overflow:visible}
+#characterIntro .portrait.eggHolding::before{
   content:"";
   position:absolute;
-  z-index:3;
-  left:50%;
-  top:calc(clamp(42px,5.3vw,70px) / -2 - 7px);
-  width:calc(clamp(42px,5.3vw,70px) + 14px);
-  aspect-ratio:1;
+  z-index:4;
+  inset:-7px;
   border-radius:50%;
-  background:conic-gradient(var(--gold) 0turn, var(--gold) 0turn, transparent 0turn);
+  background:conic-gradient(var(--gold) 0turn,transparent 0turn);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
   mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-  transform:translateX(-50%) rotate(-90deg);
   animation:eggHoldProgress .9s linear forwards;
   pointer-events:none;
 }
 @keyframes eggHoldProgress{
   from{background:conic-gradient(var(--gold) 0turn,transparent 0turn)}
   to{background:conic-gradient(var(--gold) 1turn,transparent 1turn)}
-}
-@media(max-width:760px){
-  .graphNode.eggHolding::before{
-    top:calc(38px / -2 - 7px);
-    width:52px;
-  }
-  .graphNode.focus.eggHolding::before{
-    top:calc(65px / -2 - 7px);
-    width:79px;
-  }
 }
 /* iOS：避免長按目標頭像時跳出圖片儲存／拷貝選單 */
 .graphNode[data-graph-node],
@@ -1922,9 +1908,9 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
 (()=>{
  const NAME='游祤楠',HOLD_MS=900,MOVE_LIMIT=14;
  let timer=null,origin=null,activeNode=null,drop=null,owned=false,suppressClick=null;
- const nodeFrom=e=>e.target.closest?.('[data-graph-node]');
- // 这个脚本独立于主程式的作用域，不能直接读取主程式内的 cname()；改从节点现有的显示名称辨识目标。
- const isTarget=b=>!!(b&&b.matches?.('[data-graph-node]')&&b.querySelector('.portrait + span, span')?.textContent.trim()===NAME);
+ const nodeFrom=e=>e.target.closest?.('#characterIntro .portrait');
+ // 只在上方角色资料卡当前显示游祤楠时触发，避开关系图的选取按钮。
+ const isTarget=b=>!!(b&&b.matches?.('#characterIntro .portrait')&&b.closest('#characterIntro')?.querySelector('h2')?.textContent.includes(NAME));
  function cancel(){
    if(timer!==null)clearTimeout(timer);
    timer=null;
