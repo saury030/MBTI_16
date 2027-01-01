@@ -191,6 +191,15 @@ html.lunarNewYear body{
 
 </style>
 <style>
+/* iOS：避免長按目標頭像時跳出圖片儲存／拷貝選單 */
+.graphNode[data-graph-node] .portrait,
+.graphNode[data-graph-node] .portrait *,
+.graphNode[data-graph-node] .portrait img{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
 /* Hidden camera easter egg */
 #eggDropCam{position:fixed;z-index:120;width:54px;height:54px;border:2px solid var(--gold);border-radius:50%;background:var(--panel);font-size:27px;box-shadow:0 8px 24px #0008;animation:eggCamFall .72s cubic-bezier(.25,.7,.35,1) both;padding:0}
 #eggDropCam small{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:var(--gold)}
