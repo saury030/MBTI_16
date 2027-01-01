@@ -192,6 +192,7 @@ html.lunarNewYear body{
 </style>
 <style>
 /* iOS：避免長按目標頭像時跳出圖片儲存／拷貝選單 */
+.graphNode[data-graph-node],
 .graphNode[data-graph-node] .portrait,
 .graphNode[data-graph-node] .portrait *,
 .graphNode[data-graph-node] .portrait img{
@@ -199,6 +200,7 @@ html.lunarNewYear body{
   -webkit-user-select:none;
   user-select:none;
   -webkit-user-drag:none;
+  touch-action:pan-y;
 }
 /* Hidden camera easter egg */
 #eggDropCam{position:fixed;z-index:120;width:54px;height:54px;border:2px solid var(--gold);border-radius:50%;background:var(--panel);font-size:27px;box-shadow:0 8px 24px #0008;animation:eggCamFall .72s cubic-bezier(.25,.7,.35,1) both;padding:0}
@@ -1930,25 +1932,35 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
    drop.addEventListener('click',pickup,{once:true});document.body.append(drop);
    if(typeof toast==='function')toast('哐当——游祤楠的头像旁掉出了什么东西？');
  }
- document.addEventListener('pointerdown',e=>{
-   const b=nodeFrom(e);
-   if(!isTarget(b)||e.button>0||owned||drop||e.isPrimary===false)return;
-   cancel();activeNode=b;origin={x:e.clientX,y:e.clientY};
-   b.classList.add('eggHolding');
+ function beginHold(b,x,y){
+   if(!isTarget(b)||owned||drop||timer!==null)return;
+   cancel();activeNode=b;origin={x,y};b.classList.add('eggHolding');
    timer=setTimeout(()=>{
      const target=activeNode;
      if(!target)return;
-     cancel();
-     suppressClick=target;
+     cancel();suppressClick=target;
      try{navigator.vibrate?.(35)}catch(_){}
      dropCamera(target);
    },HOLD_MS);
+ }
+ document.addEventListener('pointerdown',e=>{
+   if(e.button>0||e.isPrimary===false)return;
+   beginHold(nodeFrom(e),e.clientX,e.clientY);
  },true);
- document.addEventListener('pointermove',e=>{
-   if(!origin)return;
-   if(Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>MOVE_LIMIT)cancel();
- },true);
- ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,cancel,true));
+ // iOS 主畫面 Web App 對觸控事件的派送與 Safari 可能不同，額外提供 touch fallback。
+ document.addEventListener('touchstart',e=>{
+   const t=e.changedTouches&&e.changedTouches[0];
+   if(!t)return;
+   beginHold(nodeFrom(e),t.clientX,t.clientY);
+ },{capture:true,passive:true});
+ function moveHold(x,y){
+   if(origin&&Math.hypot(x-origin.x,y-origin.y)>MOVE_LIMIT)cancel();
+ }
+ document.addEventListener('pointermove',e=>moveHold(e.clientX,e.clientY),true);
+ document.addEventListener('touchmove',e=>{
+   const t=e.changedTouches&&e.changedTouches[0];if(t)moveHold(t.clientX,t.clientY);
+ },{capture:true,passive:true});
+ ['pointerup','pointercancel','touchend','touchcancel'].forEach(t=>document.addEventListener(t,cancel,true));
  window.addEventListener('blur',cancel);
  document.addEventListener('click',e=>{
    if(!suppressClick)return;
