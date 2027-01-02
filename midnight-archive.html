@@ -402,7 +402,7 @@ function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.cl
 function modal(title,body){
  document.querySelector('#dialogTitle').textContent=title;
  document.querySelector('#dialogBody').innerHTML=body;
- if(String(title).includes('聞卿遠')){
+ if(/聞卿遠|闻卿远/.test(String(title))){
    document.querySelector('#dialogBody').insertAdjacentHTML('beforeend','<button type="button" class="eggPoemScroll" aria-label="一卷未题名的旧卷"><span class="eggScrollRoll"></span><span class="eggScrollPaper"><small>旧藏 · 未题名</small><b>一卷未题名的旧卷</b><i>纸页边缘泛黄，似乎封存着什么。</i></span><span class="eggScrollRoll"></span></button>');
  }
  dialog.showModal()
@@ -1982,7 +1982,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
      });
      v.addEventListener('click',e=>{if(e.target===v)closeView()});
    }
-   const isWen=!!(dialog?.open&&document.querySelector('#dialogTitle')?.textContent.includes('聞卿遠'));
+   const isWen=!!(dialog?.open&&/聞卿遠|闻卿远/.test(document.querySelector('#dialogTitle')?.textContent||''));
    const target=v.querySelector('.eggTarget'),reveal=v.querySelector('.eggReveal'),shutter=v.querySelector('.eggShutter');
    if(target&&reveal&&shutter){
      target.hidden=!isWen;reveal.hidden=true;shutter.hidden=!isWen;
