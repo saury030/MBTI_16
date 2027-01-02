@@ -230,26 +230,27 @@ html.lunarNewYear body{
 @keyframes eggCamFall{0%{transform:translateY(-100px) rotate(-25deg);opacity:0}65%{transform:translateY(5px) rotate(8deg);opacity:1}82%{transform:translateY(-10px)}100%{transform:translateY(0)}}
 #eggCamDock{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:110;width:58px;height:58px;border:2px solid var(--gold);border-radius:50%;background:var(--panel);font-size:28px;box-shadow:0 5px 20px #0008;padding:0}
 #eggCamDock[hidden],#eggViewfinder[hidden]{display:none}
-#eggViewfinder{position:fixed;inset:0;z-index:200;background:#000b;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
-#eggViewfinder .eggFrame{position:relative;width:min(78vw,430px);height:min(42vh,300px);border:1px solid #ffffff80;border-radius:9px;box-shadow:0 0 0 200vmax #0005,inset 0 0 35px #fff1}
+#eggViewfinder{position:fixed;inset:0;z-index:200;background:transparent;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#eggViewfinder .eggFrame{position:relative;width:min(78vw,430px);height:min(42vh,300px);border:1px solid #ffffff80;border-radius:9px;box-shadow:0 0 0 200vmax #000b,inset 0 0 35px #fff1;pointer-events:none}
 #eggViewfinder .eggFrame:before{content:"";position:absolute;inset:12px;background:linear-gradient(90deg,#fff5 1px,transparent 1px),linear-gradient(#fff5 1px,transparent 1px);background-size:33.333% 33.333%;pointer-events:none}
 #eggViewfinder .eggCorner{position:absolute;width:22px;height:22px;border:3px solid #fff}
 #eggViewfinder .tl{left:-2px;top:-2px;border-right:0;border-bottom:0}#eggViewfinder .tr{right:-2px;top:-2px;border-left:0;border-bottom:0}#eggViewfinder .bl{left:-2px;bottom:-2px;border-right:0;border-top:0}#eggViewfinder .br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #eggViewfinder .eggViewHint{position:absolute;top:calc(50% + min(21vh,150px) + 18px);left:50%;transform:translateX(-50%);color:#fff;background:#0009;padding:7px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
 .eggWhisper{margin:3px 0 0;color:#a9a0b0;font-size:11px;letter-spacing:.5px;line-height:1.5}
-#eggViewfinder .eggSearchScroll{position:absolute;z-index:2;cursor:pointer;display:flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;filter:drop-shadow(0 5px 8px #0009);transform:rotate(-8deg);animation:eggFindPulse 2.8s ease-in-out infinite}
-#eggViewfinder .eggSearchScroll .eggScrollRoll{height:48px;width:8px}
-#eggViewfinder .eggSearchScroll .eggScrollPaper{min-height:42px;min-width:105px;padding:5px 7px;gap:1px}
-#eggViewfinder .eggSearchScroll .eggScrollPaper small{font-size:7px;letter-spacing:1px}
-#eggViewfinder .eggSearchScroll .eggScrollPaper b{font-size:10px;letter-spacing:1px}
-#eggViewfinder .eggSearchScroll .eggScrollPaper i{font-size:7px}
-@keyframes eggFindPulse{0%,100%{opacity:.48}50%{opacity:.92}}
+.eggSearchScroll{position:absolute;z-index:199;display:flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;filter:drop-shadow(0 5px 8px #0009);transform:rotate(-8deg);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;pointer-events:none}
+.eggSearchScroll.eggVisible{opacity:1;visibility:visible;animation:eggFindPulse 2.8s ease-in-out infinite}
+.eggSearchScroll .eggScrollRoll{height:58px;width:10px}
+.eggSearchScroll .eggScrollPaper{min-height:50px;min-width:120px;padding:6px 8px;gap:1px}
+.eggSearchScroll .eggScrollPaper small{font-size:8px;letter-spacing:1px}
+.eggSearchScroll .eggScrollPaper b{font-size:11px;letter-spacing:1px}
+.eggSearchScroll .eggScrollPaper i{font-size:8px}
+@keyframes eggFindPulse{0%,100%{filter:drop-shadow(0 5px 7px #0008)}50%{filter:drop-shadow(0 5px 12px #fff6)}}
 /* 桌面版扩大取景范围；线索判定后续应使用取景框相对坐标 */
 @media (min-width:761px){
   #eggViewfinder .eggFrame{width:min(65vw,900px);height:min(65vh,600px)}
   #eggViewfinder .eggViewHint{top:calc(50% + min(32.5vh,300px) + 18px)}
 }
-#eggViewfinder button{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));border:1px solid #fff8;background:#0009;color:#fff;border-radius:999px;padding:8px 15px}
+#eggViewfinder button{pointer-events:auto;position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));border:1px solid #fff8;background:#0009;color:#fff;border-radius:999px;padding:8px 15px}
 
 /* 闻卿远：相机捕捉旧卷，快门触发水墨显影 */
 .eggPoemScroll{display:flex;align-items:center;justify-content:center;gap:5px;width:min(100%,360px);margin:22px auto 4px;padding:10px 14px;border:0;background:transparent;cursor:default}
@@ -264,19 +265,19 @@ html.lunarNewYear body{
 #eggViewfinder .eggTargetScroll .eggScrollRoll{height:clamp(90px,18vh,145px);width:16px}
 #eggViewfinder .eggTargetScroll .eggScrollPaper{min-width:min(55vw,300px);min-height:clamp(78px,15vh,125px);background:linear-gradient(105deg,#cbb487,#f0e2bd 50%,#c9b184)}
 #eggViewfinder .eggTargetScroll .eggScrollPaper b{font-size:clamp(15px,2.2vw,22px)}
-#eggViewfinder .eggShutter{position:absolute;top:auto;right:auto;left:50%;bottom:-67px;transform:translateX(-50%);width:52px;height:52px;padding:0;border:4px solid #fff;background:#ffffff35;border-radius:50%;box-shadow:0 0 0 5px #fff4}
+#eggViewfinder .eggShutter{pointer-events:auto;position:absolute;top:auto;right:auto;left:50%;bottom:-67px;transform:translateX(-50%);width:52px;height:52px;padding:0;border:4px solid #fff;background:#ffffff35;border-radius:50%;box-shadow:0 0 0 5px #fff4}
 #eggViewfinder .eggShutter:after{content:"";display:block;width:30px;height:30px;margin:auto;border-radius:50%;background:#fff}
 #eggViewfinder .eggShutter:active{transform:translateX(-50%) scale(.92)}
 #eggViewfinder .eggReveal{position:absolute;inset:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:clamp(8px,2vw,22px);border:1px solid #bca77e;background:radial-gradient(ellipse at 50% 40%,#f5ebd3,#d7c49d);color:#30271e;box-shadow:inset 0 0 35px #80643a55}
 #eggViewfinder .eggReveal:before{content:"";position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(0deg,transparent 0 3px,#5b4930 4px,transparent 5px)}
-#eggViewfinder .eggPoem{position:relative;z-index:1;display:grid;gap:clamp(5px,1.6vh,13px);text-align:center;font-family:serif;font-size:clamp(17px,3.4vw,29px);font-weight:600;letter-spacing:clamp(2px,.7vw,7px);line-height:1.55}
-#eggViewfinder .eggPoem span{opacity:0;filter:blur(10px);transform:translateY(8px);animation:eggInk 2.35s ease forwards}
+#eggViewfinder .eggPoem{position:relative;z-index:1;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px);writing-mode:vertical-rl;text-orientation:upright;text-align:center;font-family:serif;font-size:clamp(17px,3.4vw,29px);font-weight:600;letter-spacing:clamp(2px,.7vw,7px);line-height:1.55;height:100%;max-height:100%}
+#eggViewfinder .eggPoem span{display:block;writing-mode:vertical-rl;text-orientation:upright;opacity:0;filter:blur(10px);transform:translateX(8px);animation:eggInk 2.35s ease forwards}
 #eggViewfinder .eggPoem span:nth-child(2){animation-delay:2.05s}
 #eggViewfinder .eggPoem span:nth-child(3){animation-delay:4.1s}
 #eggViewfinder .eggPoem span:nth-child(4){animation-delay:6.15s}
 #eggViewfinder .eggSeal{position:absolute;right:clamp(10px,3vw,25px);bottom:clamp(9px,2vh,20px);z-index:1;display:grid;place-items:center;width:30px;height:30px;border:2px solid #a13d32;color:#a13d32;font-family:serif;font-size:18px;font-weight:700;opacity:0;animation:eggSealIn .7s 8.1s ease forwards}
 #eggViewfinder .eggCaptureNote{position:absolute;left:10px;bottom:10px;z-index:1;color:#786447;font:11px sans-serif;letter-spacing:1px;opacity:0;animation:eggSealIn .6s 8.35s ease forwards}
-@keyframes eggInk{0%{opacity:0;filter:blur(9px);transform:translateY(7px);text-shadow:0 0 18px #21180f}45%{opacity:.75}100%{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes eggInk{0%{opacity:0;filter:blur(9px);transform:translateX(7px);text-shadow:0 0 18px #21180f}45%{opacity:.75}100%{opacity:1;filter:blur(0);transform:translateX(0)}}
 @keyframes eggSealIn{to{opacity:1}}
 @media(max-width:600px){.eggPoemScroll{margin-top:16px}.eggScrollPaper{padding:8px}.eggScrollPaper b{font-size:15px}#eggViewfinder .eggTargetScroll .eggScrollPaper{min-width:58vw}}
 
@@ -1967,21 +1968,22 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
    if(activeNode)activeNode.classList.remove('eggHolding');
    origin=null;activeNode=null;
  }
- function closeView(){const v=document.getElementById('eggViewfinder');if(v)v.hidden=true}
+ function closeView(){const v=document.getElementById('eggViewfinder');if(v){v.hidden=true;if(v._eggScan){clearInterval(v._eggScan);v._eggScan=null}}}
  function openView(){
    if(!owned)return;
    let v=document.getElementById('eggViewfinder');
    if(!v){
      v=document.createElement('div');v.id='eggViewfinder';v.hidden=true;
      v.innerHTML='<div class="eggFrame"><i class="eggCorner tl"></i><i class="eggCorner tr"></i><i class="eggCorner bl"></i><i class="eggCorner br"></i><div class="eggReveal" hidden><div class="eggPoem"><span>百世春秋翻手看，</span><span>万卷悲欢入梦寒。</span><span>青铜一锁囚千念，</span><span>闻卿已远不知还。</span></div><span class="eggSeal">闻</span><small class="eggCaptureNote">已记录：闻卿远的诗号</small></div><button type="button" class="eggShutter" aria-label="拍摄诗号" hidden></button></div><div class="eggViewHint">取景框已展开 · 寻找画面中的旧卷</div><button type="button" class="eggClose" aria-label="收起取景框">✕ 收起相机</button>';
-     (dialog?.open?dialog:document.body).append(v);
+     document.body.append(v);
      v.querySelector('.eggClose').addEventListener('click',closeView);
      v.querySelector('.eggShutter').addEventListener('click',()=>{
        const reveal=v.querySelector('.eggReveal');
        if(!reveal||reveal.dataset.captured==='yes')return;
        reveal.dataset.captured='yes';reveal.hidden=false;
        v.querySelector('.eggShutter').hidden=true;
-       v.querySelector('.eggSearchScroll')?.remove();
+       document.querySelector('.eggSearchScroll')?.remove();
+       if(v._eggScan){clearInterval(v._eggScan);v._eggScan=null}
        v.querySelector('.eggViewHint').textContent='显影中……';
        setTimeout(()=>{if(!v.hidden)v.querySelector('.eggViewHint').textContent='已捕捉到一段被遗忘的记忆'},9200);
        try{navigator.vibrate?.(45)}catch(_){}
@@ -1992,15 +1994,27 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
    const reveal=v.querySelector('.eggReveal'),shutter=v.querySelector('.eggShutter');
    if(reveal&&shutter){
      reveal.hidden=true;reveal.dataset.captured='no';shutter.hidden=true;
-     v.querySelector('.eggSearchScroll')?.remove();
+     document.querySelector('.eggSearchScroll')?.remove();
      if(isWen){
        const scroll=document.createElement('div');scroll.className='eggSearchScroll';
        scroll.innerHTML='<span class="eggScrollRoll"></span><span class="eggScrollPaper"><small>旧藏 · 未题名</small><b>一卷未题名的旧卷</b><i>纸页间似有墨迹。</i></span><span class="eggScrollRoll"></span>';
-       const pad=18, x=pad+Math.random()*Math.max(1,innerWidth-190-pad*2), y=pad+Math.random()*Math.max(1,innerHeight-130-pad*2);
+       const docH=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
+       const pad=20, x=pad+Math.random()*Math.max(1,innerWidth-170-pad*2), y=80+Math.random()*Math.max(1,docH-190);
        scroll.style.left=x+'px';scroll.style.top=y+'px';
-       scroll.addEventListener('click',()=>{scroll.remove();v.querySelector('.eggViewHint').textContent='发现旧卷 · 按下快门';shutter.hidden=false;shutter.animate([{transform:'translateX(-50%) scale(.7)',opacity:.3},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:420,easing:'ease-out'})},{once:true});
-       v.append(scroll);
-       v.querySelector('.eggViewHint').textContent='仔细看看……似乎有什么遗落在画面里';
+       document.body.append(scroll);
+       const scanScroll=()=>{
+         if(v.hidden||!scroll.isConnected)return;
+         const f=v.querySelector('.eggFrame').getBoundingClientRect(),r=scroll.getBoundingClientRect();
+         const w=Math.max(0,Math.min(r.right,f.right)-Math.max(r.left,f.left));
+         const h=Math.max(0,Math.min(r.bottom,f.bottom)-Math.max(r.top,f.top));
+         const found=w>0&&h>0&&(w*h)/(r.width*r.height)>.28;
+         scroll.classList.toggle('eggVisible',found);
+         shutter.hidden=!found;
+         v.querySelector('.eggViewHint').textContent=found?'发现旧卷 · 按下快门':'仔细看看……试着移动页面，寻找遗落的旧卷';
+       };
+       v._eggScan&&clearInterval(v._eggScan);
+       v._eggScan=setInterval(scanScroll,100);
+       scanScroll();
      }else{
        shutter.hidden=true;v.querySelector('.eggViewHint').textContent='取景框已展开 · 还没有发现可拍摄的线索';
      }
