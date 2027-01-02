@@ -237,7 +237,7 @@ html.lunarNewYear body{
 #eggViewfinder .tl{left:-2px;top:-2px;border-right:0;border-bottom:0}#eggViewfinder .tr{right:-2px;top:-2px;border-left:0;border-bottom:0}#eggViewfinder .bl{left:-2px;bottom:-2px;border-right:0;border-top:0}#eggViewfinder .br{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #eggViewfinder .eggViewHint{position:absolute;top:calc(50% + min(21vh,150px) + 18px);left:50%;transform:translateX(-50%);color:#fff;background:#0009;padding:7px 14px;border-radius:999px;font-size:13px;white-space:nowrap}
 .eggWhisper{margin:3px 0 0;color:#a9a0b0;font-size:11px;letter-spacing:.5px;line-height:1.5}
-#eggViewfinder .eggSearchScroll{position:absolute;z-index:2;display:flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;filter:drop-shadow(0 5px 8px #0009);transform:rotate(-8deg);animation:eggFindPulse 2.8s ease-in-out infinite}
+#eggViewfinder .eggSearchScroll{position:absolute;z-index:2;cursor:pointer;display:flex;align-items:center;gap:3px;padding:0;border:0;background:transparent;filter:drop-shadow(0 5px 8px #0009);transform:rotate(-8deg);animation:eggFindPulse 2.8s ease-in-out infinite}
 #eggViewfinder .eggSearchScroll .eggScrollRoll{height:48px;width:8px}
 #eggViewfinder .eggSearchScroll .eggScrollPaper{min-height:42px;min-width:105px;padding:5px 7px;gap:1px}
 #eggViewfinder .eggSearchScroll .eggScrollPaper small{font-size:7px;letter-spacing:1px}
@@ -1991,7 +1991,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
    const isWen=/聞卿遠|闻卿远/.test(document.querySelector('#characterIntro h2')?.textContent||'');
    const reveal=v.querySelector('.eggReveal'),shutter=v.querySelector('.eggShutter');
    if(reveal&&shutter){
-     reveal.hidden=true;reveal.dataset.captured='no';shutter.hidden=!isWen;
+     reveal.hidden=true;reveal.dataset.captured='no';shutter.hidden=true;
      v.querySelector('.eggSearchScroll')?.remove();
      if(isWen){
        const scroll=document.createElement('div');scroll.className='eggSearchScroll';
