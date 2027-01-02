@@ -840,9 +840,9 @@ function unifiedHeader(en,title,desc){return '<header class="unifiedHeader"><div
 /* ▼【文案：人物图鉴页】 */
 function characterIntroHtml(){if(!types.includes(graphFocus))graphFocus=types[0];let c=characterRecord(graphFocus);return '<div class="portrait">'+portrait(graphFocus)+'</div><div><div class="eyebrow">CHARACTER PROFILE</div><h2>'+esc(c.name)+' · '+esc(lab(graphFocus))+'</h2></div>'}
 /* ▼【文案：人物图鉴页】 */
-function unifiedCharacters(){let graph=graphPage();return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+'<section class="characterIntro" id="characterIntro">'+characterIntroHtml()+'</section>'+graph.slice(graph.indexOf('<div class="graphFactionControls"'))}
+function unifiedCharacters(){let graph=graphPage(),c=characterRecord(graphFocus),showScroll=/聞卿遠|闻卿远/.test(String(c.name||''));return unifiedHeader('CHARACTER ARCHIVE','人物图鉴','选取人物头像，对照人物介绍与关系线。')+'<section class="characterIntro" id="characterIntro">'+characterIntroHtml()+'</section><div id="eggCharacterScroll">'+(showScroll?'<div class="eggPoemScroll" aria-label="一卷未题名的旧卷"><span class="eggScrollRoll"></span><span class="eggScrollPaper"><small>旧藏 · 未题名</small><b>一卷未题名的旧卷</b><i>纸页边缘泛黄，似乎封存着什么。</i></span><span class="eggScrollRoll"></span></div>':'')+'</div>'+graph.slice(graph.indexOf('<div class="graphFactionControls"'))}
 /* ▼【文案：人物关系图】 */
-const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let intro=document.querySelector('#characterIntro');if(intro&&intro.isConnected)intro.innerHTML=characterIntroHtml();let details=document.querySelector('#graphDetails'),c=characterRecord(graphFocus);if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
+const prevUnifiedGraph=updateGraph;updateGraph=function(){prevUnifiedGraph();let intro=document.querySelector('#characterIntro');if(intro&&intro.isConnected)intro.innerHTML=characterIntroHtml();let c=characterRecord(graphFocus),scroll=document.querySelector('#eggCharacterScroll');if(scroll)scroll.innerHTML=/聞卿遠|闻卿远/.test(String(c.name||''))?'<div class="eggPoemScroll" aria-label="一卷未题名的旧卷"><span class="eggScrollRoll"></span><span class="eggScrollPaper"><small>旧藏 · 未题名</small><b>一卷未题名的旧卷</b><i>纸页边缘泛黄，似乎封存着什么。</i></span><span class="eggScrollRoll"></span></div>':'';let details=document.querySelector('#graphDetails');if(details&&c.relations){let box=details.querySelector('.box');if(box)box.insertAdjacentHTML('beforeend','<h3>关系补充</h3><div class="muted" style="white-space:pre-wrap">'+esc(c.relations)+'</div>')}};
 function storyWorkspace(){
 let posts=storyPosts();if(!posts.some(p=>p.id===storySelected)){storySelected=posts[0]?.id||null;clueSelected=null}
 let p=posts.find(p=>p.id===storySelected),linked=p?chapterFiles(p.id):[],files=(clueMode==='all'?archiveFiles():linked).slice().sort((a,b)=>Number(a.number)-Number(b.number));
@@ -1982,7 +1982,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
      });
      v.addEventListener('click',e=>{if(e.target===v)closeView()});
    }
-   const isWen=!!(dialog?.open&&/聞卿遠|闻卿远/.test(document.querySelector('#dialogTitle')?.textContent||''));
+   const isWen=/聞卿遠|闻卿远/.test(document.querySelector('#characterIntro h2')?.textContent||'');
    const target=v.querySelector('.eggTarget'),reveal=v.querySelector('.eggReveal'),shutter=v.querySelector('.eggShutter');
    if(target&&reveal&&shutter){
      target.hidden=!isWen;reveal.hidden=true;shutter.hidden=!isWen;
