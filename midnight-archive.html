@@ -1969,7 +1969,7 @@ load().then(()=>{LOADING=false;render()}).catch(err=>{LOADING=false;content.inne
    if(!v){
      v=document.createElement('div');v.id='eggViewfinder';v.hidden=true;
      v.innerHTML='<div class="eggFrame"><i class="eggCorner tl"></i><i class="eggCorner tr"></i><i class="eggCorner bl"></i><i class="eggCorner br"></i><div class="eggTarget" hidden><div class="eggTargetScroll"><span class="eggScrollRoll"></span><span class="eggScrollPaper"><small>旧藏 · 未题名</small><b>一卷未题名的旧卷</b><i>纸页间似有墨迹。</i></span><span class="eggScrollRoll"></span></div></div><div class="eggReveal" hidden><div class="eggPoem"><span>百世春秋翻手看，</span><span>万卷悲欢入梦寒。</span><span>青铜一锁囚千念，</span><span>闻卿已远不知还。</span></div><span class="eggSeal">闻</span><small class="eggCaptureNote">已记录：闻卿远的诗号</small></div><button type="button" class="eggShutter" aria-label="拍摄诗号" hidden></button></div><div class="eggViewHint">取景框已展开 · 还没有发现可拍摄的线索</div><button type="button" class="eggClose" aria-label="收起取景框">✕ 收起相机</button>';
-     document.body.append(v);
+     (dialog?.open?dialog:document.body).append(v);
      v.querySelector('.eggClose').addEventListener('click',closeView);
      v.querySelector('.eggShutter').addEventListener('click',()=>{
        const target=v.querySelector('.eggTarget'),reveal=v.querySelector('.eggReveal');
